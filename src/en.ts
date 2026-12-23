@@ -1,6 +1,13 @@
 import type { BillStatus, RiskFlag } from '../mock-api'
 
 export const en = {
+  selectAll: 'Select all eligible bills', clear: 'Clear', confirmApproval: 'Confirm approval',
+  select: ({ id }: { id: string }) => 'Select ' + id,
+  selected: ({ count }: { count: number }) => count + ' selected',
+  approveCount: ({ count }: { count: number }) => count === 1 ? 'Approve 1 bill' : 'Approve ' + count + ' bills',
+  retryFailed: ({ count }: { count: number }) => 'Retry failed (' + count + ')',
+  confirmTotal: ({ total }: { total: string }) => 'Total amount is ' + total + '. Approval is final.',
+  riskCount: ({ count }: { count: number }) => count === 1 ? '1 bill needs review.' : count + ' bills need review.',
   approve: 'Approve', reject: 'Reject', edit: 'Edit', save: 'Save changes', cancel: 'Cancel',
   confirmReject: 'Reject bill', saving: 'Saving…', saved: 'Changes saved. Approval is still required.',
   addLine: 'Add line', removeLine: ({ name }: { name: string }) => 'Remove line ' + name,

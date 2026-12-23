@@ -8,7 +8,8 @@ import { billsKey } from './bills'
 import { en } from './en'
 
 type Change =
-  | { kind: 'approve' | 'bulk' }
+  | { kind: 'approve' }
+  | { kind: 'bulk' }
   | { kind: 'reject'; reason: string }
   | { kind: 'edit'; lines: BillLine[]; discount: number }
 
@@ -18,12 +19,11 @@ type Save = { kind: Change['kind'] } & (
 )
 type Saves = Record<string, Save | undefined>
 
-function saveOne(id: string, change: Change) {
+function saveOne(id: string, change: Exclude<Change, { kind: 'bulk' }>) {
   switch (change.kind) {
     case 'edit': return editBill(id, { lines: change.lines, discount: change.discount })
     case 'reject': return rejectBill(id, change.reason)
     case 'approve': return approveBill(id)
-    case 'bulk': throw new Error('Expected an individual change')
   }
 }
 
@@ -40,6 +40,7 @@ export function useBillSaves() {
   async function save(ids: string[], change: Change) {
     const bills = client.getQueryData<Bill[]>(billsKey)
     const unique = [...new Set(ids)]
+    if (change.kind !== 'bulk' && unique.length !== 1) return false
     if (!unique.length || unique.some(id => locks.current.has(id) ||
       !bills?.some(bill => bill.id === id && bill.status === 'pending'))) return false
 
