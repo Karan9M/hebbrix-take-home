@@ -1,0 +1,46 @@
+.veil { position: fixed; inset: 0; background: #211f1b48 }
+.drawer { display: flex; flex-direction: column; position: fixed; inset: 0 0 0 auto; width: min(100%, 520px); background: white; box-shadow: -6px 0 40px #1e191512 }
+.bar { padding: 14px 24px; border-bottom: 1px solid var(--line); gap: 10px }
+.bar button { margin-left: auto; background: transparent; width: 38px; padding: 0 }
+.body { padding: 24px; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere }
+h2 { font-size: 23px }
+.bar h2, h3 { font-size: 17px; letter-spacing: -.025em }
+h3 { display: flex; margin-bottom: 12px }
+h3 small { margin-left: auto }
+section + section { margin-top: 24px }
+section p { color: #57544f }
+.notes { padding: 16px; background: var(--paper); border-radius: 12px; border: 1px solid var(--line) }
+.notes p { margin-top: 8px; font-size: 13px }
+.rules { margin-top: 15px; padding-top: 12px; border-top: 2px dotted #dad7d1 }
+.rules h3 { font-size: 14px; margin: 0 }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin-top: 16px; font-size: 13px }
+dt, th { color: var(--muted) }
+dd, th, td { text-align: right }
+dl strong { font-size: 17px; color: var(--ink) }
+table { width: 100%; font-size: 13px }
+th, td { font-weight: 400; border-bottom: 1px solid var(--line); padding: 9px 0 9px 8px }
+td:first-child, th:first-child { text-align: left; padding-left: 0; width: 43% }
+.body { flex: 1 }
+footer { padding: 16px 24px; border-top: 1px solid var(--line) }
+footer p { margin-bottom: 12px; font-size: 13px }
+.actions { display: flex; gap: 8px; justify-content: end }
+.actions button:last-child { margin-left: auto }
+fieldset h2 { margin-bottom: 24px }
+fieldset label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; min-width: 0 }
+fieldset input, textarea { display: block; width: 100%; color: var(--ink); border: 1px solid #918d85; border-radius: 8px; padding: 10px; font-size: 16px }
+.editLine { display: grid; grid-template-columns: 1fr 65px 88px 42px; gap: 8px; align-items: end; margin-bottom: 16px }
+.editLine button { height: 46px; padding: 0 }
+.discount { margin: 24px 0; grid-template-columns: 1fr 110px; align-items: center }
+fieldset .error { margin-top: 12px }
+@media (max-width: 500px) {
+  .editLine { grid-template-columns: 1fr 1fr 44px }
+  .editLine label:first-child { grid-column: 1/-1 }
+  footer { padding: 12px }
+  .actions button { padding-inline: 10px }
+}
+.veil { z-index: 3 }
+.drawer, .confirm { z-index: 4 }
+.confirm { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: 95dvh; overflow: auto; overscroll-behavior: contain; background: white; border-radius: 16px; padding: 24px; width: min(92%, 400px) }
+.confirm p { margin-top: 8px }
+.confirm .actions { margin-top: 24px }
+

@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react'
 import {
   AlertTriangleIcon,
+  CalendarIcon,
+  CheckTickCircleIcon,
+  ClockIcon,
   ChevronRightIcon,
   SearchIcon,
   CreditCardIcon,
@@ -18,6 +21,43 @@ import { BulkApproval } from './BulkApproval'
 
 const paymentIcons = { card: CreditCardIcon, upi: QrIcon, cash: WalletIcon }
 const filters: Filter[] = ['pending', 'risk', 'approved', 'rejected', 'all']
+const day = new Intl.DateTimeFormat('en-IN', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
+
+export function BillsHeading({ bills }: { bills?: Bill[] }) {
+  const pending = bills?.filter((bill) => bill.status === 'pending').length ?? 0
+  return (
+    <div className="heading">
+      <div>
+        <h1>{en.today}</h1>
+        <div className="date">
+          <PikaIcon icon={CalendarIcon} size={15} />
+          {day.format(new Date())}
+        </div>
+      </div>
+      {bills && (
+        <div className="counts">
+          <span>
+            <PikaIcon icon={ClockIcon} size={17} />
+            <b>{pending}</b> {en.pending}
+          </span>
+          <span className="warning">
+            <PikaIcon icon={AlertTriangleIcon} size={17} />
+            <b>{bills.filter(risky).length}</b> {en.risk}
+          </span>
+          <span>
+            <PikaIcon icon={CheckTickCircleIcon} size={17} />
+            <b>{bills.length - pending}</b> {en.reviewed}
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
   const [filter, setFilter] = useState<Filter>('pending')
@@ -28,8 +68,6 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
   const searchInput = useRef<HTMLInputElement>(null)
   const active = bills.find((bill) => bill.id === openId)
   const visible = filterBills(bills, filter, search)
-  const pending = bills.filter((bill) => bill.status === 'pending').length
-  const risk = bills.filter(risky).length
   const eligible = visible.filter((bill) => {
     const state = saves.states[bill.id]
     return (
@@ -45,21 +83,7 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
 
   return (
     <>
-      <div className="heading">
-        <h1>{en.today}</h1>
-        <div className="counts">
-          <span>
-            <b>{pending}</b> {en.pending}
-          </span>
-          <span>
-            <b>{bills.length - pending}</b> {en.reviewed}
-          </span>
-          <span className="warning">
-            <PikaIcon icon={AlertTriangleIcon} size={16} />
-            <b>{risk}</b> {en.risk}
-          </span>
-        </div>
-      </div>
+      <BillsHeading bills={bills} />
       <div className="toolbar">
         <div role="group" aria-label={en.filters} className="filters">
           {filters.map((key) => (
@@ -72,7 +96,16 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
               }}
             >
               {filter === key && <motion.span layoutId="filter" className="highlight" />}
-              <span className="relative">{en[key]}</span>
+              <span className="relative">
+                {key === 'risk' ? (
+                  <>
+                    <span className="fullLabel">{en.risk}</span>
+                    <span className="shortLabel">{en.flagged}</span>
+                  </>
+                ) : (
+                  en[key]
+                )}
+              </span>
             </button>
           ))}
         </div>
@@ -94,7 +127,7 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
       {selected.length > 0 && (
         <BulkApproval selected={selected} saves={saves} clear={() => setSelection([])} />
       )}
-      <div className="panel">
+      <div className="panel ledger">
         <div className="row labels">
           <label className="check">
             <input
@@ -132,12 +165,6 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
               />
             </label>
             <div className="identity">
-              <span aria-hidden="true" className={'avatar tone' + (Number(bill.id.slice(-2)) % 5)}>
-                {bill.patient.name
-                  .split(' ')
-                  .map((word) => word[0])
-                  .join('')}
-              </span>
               <div>
                 <button
                   className="patient"
@@ -157,7 +184,7 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
               <small>{en[bill.visitType]}</small>
             </div>
             <span className="payment">
-              <PikaIcon icon={paymentIcons[bill.paymentMode]} size={17} />
+              <PikaIcon icon={paymentIcons[bill.paymentMode]} size={16} />
               {en[bill.paymentMode]}
             </span>
             <div className="status">

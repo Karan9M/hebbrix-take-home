@@ -1,20 +1,28 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "./drawer.css";
 
 :root {
-  --line: #e6e4e0;
-  --muted: #696661;
-  --ink: #242321;
-  --teal: #066b60;
-  --paper: #fafaf9;
-  font: 14px/1.5 "Inter Variable", sans-serif;
+  --ink: #192924;
+  --muted: #61716d;
+  --line: #e2e8e5;
+  --paper: #f6f8f7;
+  --deep: #103b33;
+  --teal: #087361;
+  --tint: #ebf6f1;
+  --warn: #945209;
+  --red: #b63b2c;
+  --mono: "Geist Mono Variable", monospace;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --placeholder: #e1e7e4;
+  font: 14px/1.48 "Geist Variable", sans-serif;
   color: var(--ink);
   background: var(--paper);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
-button, .date, .payment, .brand, .counts span, .flag, .search, .bar, h3 {
+button, .date, .payment, .brand, .counts span, .flag, .search, .bar, h3, .clinic {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -22,220 +30,227 @@ button, .date, .payment, .brand, .counts span, .flag, .search, .bar, h3 {
 button {
   cursor: pointer;
   justify-content: center;
-  min-height: 38px;
+  min-height: 36px;
   border-radius: 8px;
-  padding: 0 14px;
-  background: #f3f2ef;
-  font-weight: 550;
-  transition: transform 120ms ease-out, background-color 120ms ease-out;
+  padding: 0 13px;
+  background: white;
+  font-size: 13px;
+  font-weight: 530;
+  letter-spacing: -.01em;
+  box-shadow: 0 0 0 1px #1a3a3024, 0 2px 3px #1832280a;
+  transition: transform 140ms var(--ease), background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
-button:disabled { cursor: default; opacity: .6 }
-button:enabled:active:not(.patient) { transform: scale(.975) }
-:focus-visible, .search:focus-within { outline: 2px solid var(--teal); outline-offset: 2px }
-.shell { width: min(1120px, 92%); margin-inline: auto }
-header { border-bottom: 1px solid var(--line); background: white }
-header .shell { min-height: 70px }
-.brand, h1, h2, h3 { font-family: "Schibsted Grotesk Variable", sans-serif; font-weight: 650; letter-spacing: -.035em }
-.brand { font-size: 21px; letter-spacing: -.055em }
-.brand svg { color: var(--teal) }
-.clinic { margin-left: 10px; padding-left: 20px; border-left: 1px solid var(--line) }
-.date { margin-left: auto }
-.clinic, .date, .payment, .counts { color: var(--muted); font-size: 13px }
-main { padding: 44px 0 96px }
-h1 { font-size: 33px; line-height: 1.2 }
-.heading, .toolbar, .counts, .filters { display: flex; align-items: center; justify-content: space-between; gap: 16px }
-.heading { padding-bottom: 26px; border-bottom: 2px dotted #dad7d1 }
-.counts b { color: var(--ink); font-weight: 620 }
-.counts span { gap: 5px }
-.counts span + span { padding-left: 16px; border-left: 1px solid var(--line) }
-.warning, .warning b { color: #954c0a }
-.toolbar { margin: 24px 0 16px }
-.filters { gap: 2px; padding: 3px; border-radius: 11px; background: #eeedea }
-.filters button { position: relative; background: transparent; color: #615e59; min-height: 33px; font-size: 13px }
-.filters [aria-pressed=true] { color: var(--ink) }
-.highlight { position: absolute; inset: 0; border-radius: 8px; background: white; box-shadow: 0 1px 3px #28221a21, 0 0 0 1px #28221a08 }
-.search { background: white; color: var(--muted); border: 1px solid #d8d6d1; border-radius: 9px; padding: 0 12px; min-height: 40px; font-size: 13px }
-.search input { outline: 0; width: 210px; color: var(--ink) }
-.search input::placeholder { color: var(--muted) }
-.panel { background: white; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 2px 4px #31271805 }
-.row { position: relative; display: grid; align-items: center; grid-template-columns: 20px 1.25fr 1.05fr .7fr 1.3fr .6fr 16px; gap: 14px; padding: 14px 22px }
-.labels { color: var(--muted); font-weight: 500; font-size: 12px; padding-block: 12px; background: #f6f6f4; border-radius: 14px 14px 0 0 }
-.record { border-top: 1px solid var(--line); transition: background-color 120ms }
-.record:last-child { border-radius: 0 0 14px 14px }
-.identity { display: flex; align-items: center; gap: 12px }
-.avatar { display: grid; place-items: center; border-radius: 50%; width: 37px; height: 37px; font-size: 12px; font-weight: 580; flex: none }
-.tone0 { background: #e1efec; color: #20594c }
-.tone1 { background: #f6e9dd; color: #814619 }
-.tone2 { background: #ede9fa; color: #60488d }
-.tone3 { background: #e4edf9; color: #355480 }
-.tone4 { background: #f8e6e7; color: #914453 }
-.patient { display: block; padding: 0; background: transparent; text-align: left; font-weight: 600; letter-spacing: -.02em }
-.patient::after { content: ""; position: absolute; inset: 0 }
-small { display: block; color: var(--muted); font: 400 12px/1.55 "Inter Variable", sans-serif; letter-spacing: 0; margin-top: 2px }
-.doctor { font-size: 13px }
-.amount { font-weight: 600; text-align: right }
-.arrow { color: #84817c }
-.status { display: flex; align-items: start; gap: 4px; flex-wrap: wrap }
-.flag, .pending, .approved, .rejected { font-size: 12px; font-weight: 520; border-radius: 6px; padding: 3px 8px; width: fit-content }
-.flag { background: #fff4df; color: #924807; gap: 5px }
-.pending { background: #f2f1ee; color: #615d57 }
-.approved { background: #e1f5ee; color: var(--teal) }
-.rejected { background: #fff0ee; color: #aa3527 }
-.state { display: grid; justify-items: center; gap: 14px; color: var(--muted); padding: 64px 12px }
-.veil { position: fixed; inset: 0; background: #211f1b48 }
-.drawer { display: flex; flex-direction: column; position: fixed; inset: 0 0 0 auto; width: min(100%, 520px); background: white; box-shadow: -6px 0 40px #1e191512 }
-.bar { padding: 14px 24px; border-bottom: 1px solid var(--line); gap: 10px }
-.bar button { margin-left: auto; background: transparent; width: 38px; padding: 0 }
-.body { padding: 24px; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere }
+button:disabled { cursor: default; opacity: .63 }
+button:enabled:active:not(.patient, nav button, .filters button) { transform: scale(.97) }
+button.primary, button.destructive {
+  color: white;
+  background: var(--teal);
+  box-shadow: inset 0 1px 0 #ffffff38, 0 0 0 1px #00342c36, 0 2px 3px #00342c16;
+}
+button.destructive { background: var(--red) }
+.danger, .error, .feedback { color: var(--red) }
+.warning { color: var(--warn) }
+:focus-visible, .search:focus-within { outline: 2px solid var(--teal); outline-offset: 3px }
+svg { flex-shrink: 0 }
+.shell { width: min(1160px, 92%); margin-inline: auto }
+header { background: var(--deep); color: white }
+header .shell { min-height: 64px; gap: 42px }
+.brand, h1, h2, h3 { font-weight: 610; letter-spacing: -.035em }
+.brand { font-size: 22px; letter-spacing: -.055em; gap: 8px }
+.brand svg { color: #95e8c8 }
+.clinic { margin-left: auto; color: #d3e5df; font-size: 13px; gap: 9px }
+.clinic .loadingLine { width: 214px; background: #ffffff20 }
+header nav { align-self: stretch; display: flex; gap: 22px }
+header nav button, .filters button, .patient {
+  position: relative;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+header nav button { color: #c1d6d1; padding: 0 4px; font-size: 14px; font-weight: 480 }
+header nav button[aria-current] { color: white }
+header nav button:focus-visible { outline-color: #94e4c6; outline-offset: -4px }
+.navLine, .highlight { position: absolute; inset: auto 0 0; height: 2px; border-radius: 2px 2px 0 0; background: #95e8c8 }
+main { padding: 38px 0 144px }
+h1 { font-size: 32px; line-height: 1.15; letter-spacing: -.045em }
 h2 { font-size: 23px }
-.bar h2, h3 { font-size: 17px; letter-spacing: -.025em }
-h3 { display: flex; margin-bottom: 12px }
-h3 small { margin-left: auto }
-section + section { margin-top: 24px }
-section p { color: #57544f }
-.notes { padding: 16px; background: var(--paper); border-radius: 12px; border: 1px solid var(--line) }
-.notes p { margin-top: 8px; font-size: 13px }
-.rules { margin-top: 15px; padding-top: 12px; border-top: 2px dotted #dad7d1 }
-.rules h3 { font-size: 14px; margin: 0 }
-dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin-top: 16px; font-size: 13px }
-dt, th { color: var(--muted) }
-dd, th, td { text-align: right }
-dl strong { font-size: 17px; color: var(--ink) }
-table { width: 100%; font-size: 13px }
-th, td { font-weight: 400; border-bottom: 1px solid var(--line); padding: 9px 0 9px 8px }
-td:first-child, th:first-child { text-align: left; padding-left: 0; width: 43% }
-@media (hover: hover) {
-  .record:hover, button:enabled:hover:not(.patient) { background-color: #f7f7f5 }
-  .record:hover .patient { color: var(--teal) }
+h3 { display: flex; margin-bottom: 12px; font-size: 16px; letter-spacing: -.025em }
+small, .date, .payment, .counts { color: var(--muted); font-size: 13px }
+small { display: block; font-weight: 420; font-size: 12px; letter-spacing: 0 }
+.date { margin-top: 6px }
+.heading, .toolbar, .counts, .filters { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+.heading { margin-bottom: 26px }
+.counts { gap: 20px }
+.counts span { gap: 5px; white-space: nowrap }
+.counts span + span { padding-left: 20px; border-left: 1px solid #d8dfdc }
+.counts b { color: var(--ink); font-size: 15px; font-weight: 600 }
+.counts svg { margin-right: 3px }
+.counts span:last-child svg { color: var(--teal) }
+.counts .warning { color: var(--muted) }
+.counts .warning svg { color: #bd6e12 }
+.toolbar { min-height: 56px; background: white; border-radius: 14px 14px 0 0; padding: 0 20px; border: 1px solid var(--line); border-bottom: 0 }
+.filters { gap: 24px; align-self: stretch; align-items: stretch }
+.shortLabel { display: none }
+.filters button { font-size: 14px; color: var(--muted); font-weight: 480 }
+.filters [aria-pressed=true] { color: var(--teal); font-weight: 590 }
+.highlight { background: var(--teal) }
+.filters button span.relative { transition: transform .14s var(--ease) }
+.filters button:active span.relative { transform: scale(.96) }
+.search { color: var(--muted); border: 1px solid #d7dfdb; border-radius: 8px; padding: 0 10px; height: 34px; font-size: 13px; box-shadow: 0 1px 2px #172c2106 }
+.search input { width: 200px; outline: none; color: var(--ink) }
+.search input::placeholder { color: var(--muted) }
+.panel { background: white; border: 1px solid var(--line); border-radius: 0 0 14px 14px; box-shadow: 0 2px 4px #15271d04 }
+.row { position: relative; display: grid; align-items: center; grid-template-columns: 18px 1.18fr 1.2fr .8fr 1.55fr .6fr 16px; gap: 16px; padding: 11px 20px }
+.labels { color: #566762; font-weight: 500; font-size: 12px; background: #f8faf9; padding-block: 10px }
+.record { border-top: 1px solid #eaf0ed; scroll-margin-bottom: 120px; transition: background-color .14s ease }
+.record:last-child { border-radius: 0 0 14px 14px }
+.record:has(input:checked) { background: var(--tint) }
+.patient { position: static; display: block; text-align: left; font-size: 14px; font-weight: 575; letter-spacing: -.015em; color: #172822 }
+.patient::after { content: ""; position: absolute; inset: 0 }
+.patient small, .ruleMeta > span:nth-child(2), .rules b { font: 430 11.5px/1.55 var(--mono); color: var(--muted) }
+.patient small, .doctor small { margin-top: 2px }
+.doctor { font-size: 14px }
+.amount { font-weight: 590; font-size: 15px; text-align: right; letter-spacing: -.01em; white-space: nowrap }
+.arrow { color: #87948f; transition: transform 150ms var(--ease), color 150ms ease }
+.status { display: flex; align-items: start; flex-direction: column; gap: 3px }
+.flag, .pending, .approved, .rejected { font-size: 13px; font-weight: 490; display: inline-flex; align-items: center; gap: 6px }
+.flag { color: var(--warn) }
+.flag svg { color: #b8660c }
+.possible_duplicate, .possible_duplicate svg, .rejected { color: var(--red) }
+.pending { color: var(--muted) }
+.approved { color: var(--teal) }
+.status :is(.pending,.approved,.rejected)::before, .bar span::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor;
 }
-@media (max-width: 940px) {
-  .heading, .toolbar { align-items: stretch; flex-direction: column }
-  .filters { align-self: start }
-  .counts { justify-content: start }
-  .search input { flex: 1; width: 0 }
-  .row { gap: 9px; padding-inline: 14px }
-  .avatar { display: none }
-}
-@media (max-width: 760px) {
-  header .shell { flex-wrap: wrap; padding-block: 12px; gap: 4px }
-  .clinic { order: 3; width: 100%; padding: 0; margin: 0; border: 0 }
-  main { padding-top: 26px }
-  h1 { font-size: 28px }
-  .heading { padding-bottom: 18px }
-  .counts { gap: 8px; font-size: 12px; flex-wrap: wrap }
-  .counts span + span { padding-left: 8px }
-  .toolbar { margin-top: 16px; gap: 10px }
-  .filters { max-width: 100%; flex-wrap: wrap; justify-content: start }
-  .filters button { flex-grow: 1 }
-  .filters button, button, .search { min-height: 44px }
-  .filters button { padding-inline: 11px }
-  .labels { display: block; padding: 0 12px }
-  .labels > span { display: none }
-  .record { grid-template-columns: 22px 1fr auto; gap: 6px; padding: 12px }
-  .amount { grid-area: 1/3 }
-  .payment { grid-area: 2/3; justify-self: end }
-  .doctor { grid-column: 2 }
-  .status { grid-column: 2/-1 }
-  .arrow { display: none }
-  .avatar { display: grid }
-  .doctor { font-size: 12px }
-  .doctor small { display: inline; margin-left: 6px }
-  .body, .bar { padding: 16px }
-  .notes { padding: 12px }
-  table { font-size: 12px }
-}
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important }
-}
-.body { flex: 1 }
-footer { padding: 16px 24px; border-top: 1px solid var(--line) }
-footer p { margin-bottom: 12px; font-size: 13px }
-.actions { display: flex; gap: 8px; justify-content: end }
-.actions button:last-child { margin-left: auto }
-button.primary { background: var(--teal); color: white }
-.danger, .error, .feedback { color: #ab372a }
-button.destructive { background: #ae3020; color: white }
-@media (hover: hover) {
-  button.primary:enabled:hover:not(.patient) { background: #07574e }
-  button.destructive:enabled:hover:not(.patient) { background: #8a2419 }
-}
-fieldset h2 { margin-bottom: 24px }
-fieldset label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; min-width: 0 }
-fieldset input, textarea { display: block; width: 100%; color: var(--ink); border: 1px solid #918d85; border-radius: 8px; padding: 10px; font-size: 16px }
-.editLine { display: grid; grid-template-columns: 1fr 65px 88px 42px; gap: 8px; align-items: end; margin-bottom: 16px }
-.editLine button { height: 46px; padding: 0 }
-.discount { margin: 24px 0; grid-template-columns: 1fr 110px; align-items: center }
-fieldset .error { margin-top: 12px }
-@media (max-width: 500px) {
-  .editLine { grid-template-columns: 1fr 1fr 44px }
-  .editLine label:first-child { grid-column: 1/-1 }
-  footer { padding: 12px }
-  .actions button { padding-inline: 10px }
-}
-.check { position: relative; display: inline-flex; align-items: center; gap: 8px; width: fit-content; cursor: pointer }
-.check { padding: 11px; margin: -11px }
-.record { scroll-margin-top: 100px }
-body:has(#mock-api-review) footer { padding-bottom: 72px }
-@media (max-width: 500px) {
-  .filters { display: grid; grid-template-columns: repeat(6, 1fr); width: 100% }
-  .filters button { grid-column: span 2; padding-inline: 3px }
-  .filters button:nth-child(n+4) { grid-column: span 3 }
-  .record { scroll-margin-top: 140px }
-}
-.check input { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer }
+.status .pending::before, .bar .pending::before { background: transparent; border: 1.5px solid #92a19b }
+.state { display: grid; justify-items: center; gap: 14px; color: var(--muted); padding: 64px 12px }
+.check { position: relative; display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 12px; margin: -12px; cursor: pointer }
+.check input { appearance: none; width: 16px; height: 16px; background: white; border: 1px solid #a1aea8; border-radius: 4px; cursor: pointer; display: grid; place-items: center; transition: background-color 130ms ease, border-color 130ms ease }
+.check input:disabled { opacity: .38; cursor: default }
+.check input:is(:checked,:indeterminate) { background: var(--teal); border-color: var(--teal) }
+.check input::before { content: ""; width: 8px; height: 5px; border: solid white; border-width: 0 0 1.7px 1.7px; transform: translateY(-1px) rotate(-45deg) scale(.7); opacity: 0; transition: transform 140ms var(--ease), opacity .1s }
+.check input:checked::before { opacity: 1; transform: translateY(-1px) rotate(-45deg) }
+.check input:indeterminate::before { opacity: 1; height: 2px; background: white; transform: none }
 .check span { display: none }
 .record .check, .feedback button { z-index: 1; position: relative }
-.record:has(input:checked) { background: #eff8f5 }
-.feedback button { padding: 0 8px; text-decoration: underline; background: none }
-.selection { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 8px; z-index: 2; padding: 10px 12px; margin-bottom: 12px; background: white; border: 1px solid #c1dcd5; border-radius: 12px; box-shadow: 0 4px 14px #142f2610 }
-.selection button:first-of-type { margin-right: auto }
-.veil { z-index: 3 }
-.drawer, .confirm { z-index: 4 }
-.confirm { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: 95dvh; overflow: auto; overscroll-behavior: contain; background: white; border-radius: 16px; padding: 24px; width: min(92%, 400px) }
-.confirm p { margin-top: 8px }
-.confirm .actions { margin-top: 24px }
-@media (max-width: 760px) {
-  .check span { display: inline }
-  .labels .check { min-height: 44px; padding-block: 0; margin-block: 0 }
-  .record .check { padding-block: 14px; margin-block: -14px }
-  .selection { font-size: 13px }
-  .selection button { padding-inline: 10px }
+.feedback button { padding: 0 8px; text-decoration: underline; background: none; box-shadow: none }
+.selection {
+  position: fixed; bottom: 24px; inset-inline: 0; margin-inline: auto; z-index: 2;
+  width: fit-content; max-width: 94%; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  padding: 9px 10px 9px 18px; border-radius: 14px; background: #183b33; color: white;
+  box-shadow: 0 6px 24px #122d2529, 0 1px 4px #122d251a;
 }
+.selection button:first-of-type { margin-right: auto; color: #d7e6e0; background: transparent; box-shadow: none }
+.selection button.primary { background: #c6f4df; color: #0b4436 }
+body:has(#mock-api-review) .selection { bottom: 68px }
+body:has(#mock-api-review) footer { padding-bottom: 72px }
 
-header nav { display: flex; align-self: stretch; gap: 8px; margin-left: auto }
-header nav button { position: relative; background: transparent; color: var(--muted); font-size: 13px; padding: 0 10px; border-radius: 0 }
-header nav button[aria-current] { color: var(--teal) }
-.navLine { position: absolute; inset: auto 8px 0; height: 2px; background: var(--teal) }
-.ruleList { display: grid; gap: 16px }
-.ruleCard { padding: 20px 24px }
-.ruleSummary, .ruleMeta, .ruleMeta > span:first-child { display: flex; align-items: center; gap: 12px }
+.ruleList { display: grid }
+.ruleCard { padding: 22px; border-radius: 0; box-shadow: none }
+.ruleCard + .ruleCard { border-top: 0 }
+.ruleCard:last-child { border-radius: 0 0 14px 14px }
+.ruleSummary, .ruleMeta, .ruleMeta > span { display: flex; align-items: center; gap: 12px }
 .ruleSummary { justify-content: space-between }
 .ruleActions { flex-shrink: 0; font-size: 13px }
 .ruleActions .error { font-size: 12px; max-width: 240px; margin-top: 6px }
 .ruleActions button { padding-inline: 12px }
+.ruleActions button.danger { color: var(--muted); background: transparent; box-shadow: none }
 .ruleMeta { color: var(--muted); font-size: 12px; flex-wrap: wrap }
-.ruleMeta > span:first-child { gap: 5px }
-.ruleMeta > span:last-child { border-left: 1px solid var(--line); padding-left: 12px }
-.ruleCard h2 { margin-top: 10px; font-size: 17px; letter-spacing: -.02em; text-wrap: pretty }
-.evidence { grid-template-columns: .8fr 1.2fr 1fr 1fr 1fr 2fr; gap: 16px; padding-top: 14px; border-top: 1px solid var(--line) }
-.evidence dt { font-size: 12px }
-.evidence dd { text-align: left; margin-top: 3px; font-weight: 500 }
+.ruleMeta > span { gap: 6px }
+.ruleMeta .pending { color: #795110 }
+.ruleMeta .confidence { border-left: 1px solid var(--line); padding-left: 12px }
+.meter { width: 42px; height: 6px; border-radius: 3px; background: #e2eae6; overflow: hidden }
+.meter span { display: block; height: 100%; background: #428574 }
+.ruleCard h2 { margin-top: 9px; font-size: 17px; letter-spacing: -.02em; text-wrap: pretty; font-weight: 565 }
+.evidence { display: grid; grid-template-columns: .8fr 1.2fr 1fr 1fr 1fr 2fr; gap: 16px; margin-top: 18px }
+.evidence dt { font-size: 12px; color: var(--muted) }
+.evidence dd { text-align: left; margin-top: 3px; font-size: 13px; font-weight: 470 }
+
+@media (hover: hover) {
+  button:enabled:hover { background-color: #f4f7f5 }
+  button.primary:enabled:hover { background-color: #075e51 }
+  button.destructive:enabled:hover { background-color: #982d21 }
+  .selection button.primary:enabled:hover { background-color: #e2fff2 }
+  .selection button:first-of-type:hover { background: #ffffff14 }
+  .ruleActions button.danger:enabled:hover { color: var(--red); background: #fff3f0 }
+  header nav button:enabled:hover { color: white; background: transparent }
+  .filters button:enabled:hover, .patient:enabled:hover { color: var(--teal); background: transparent }
+  .record:hover { background-color: #f5f9f7 }
+  .record:has(.patient:active) { background-color: #eaf2ee }
+  .record:hover .arrow { color: var(--teal); transform: translateX(2px) }
+  .check:hover input:enabled { border-color: var(--teal) }
+}
 @media (max-width: 980px) {
-  header .shell { flex-wrap: wrap; padding-block: 12px 0; gap: 4px }
-  header nav { order: 4; width: 100%; gap: 12px }
+  header .shell { flex-wrap: wrap; padding-block: 12px 0; gap: 6px }
+  header nav { order: 3; width: 100% }
   header nav button { min-height: 44px }
   .evidence { grid-template-columns: repeat(3, 1fr) }
+  .row { gap: 10px; padding-inline: 14px }
+  .filters { gap: 16px }
+  .filters button { font-size: 13px }
+  .toolbar { padding-inline: 14px }
+  .search input { width: 152px }
 }
 @media (max-width: 760px) {
-  header nav { justify-content: space-between; gap: 4px }
-  header nav button { padding-inline: 4px; gap: 5px; font-size: 12px; flex: auto }
-  .ruleCard { padding: 16px }
-  .ruleSummary { flex-direction: column; align-items: start }
+  .shell { width: calc(100% - 32px) }
+  header nav { justify-content: space-between; gap: 8px }
+  header nav button { font-size: 13px; flex: auto; gap: 5px; padding-inline: 0 }
+  .brand { font-size: 19px; gap: 4px }
+  .brand svg { width: 23px }
+  .clinic { font-size: 11px; max-width: 58%; text-align: right; justify-content: end; min-height: 33px; text-wrap: balance }
+  .clinic svg { display: none }
+  main { padding-top: 24px; padding-bottom: 190px }
+  h1 { font-size: 26px }
+  .heading { flex-direction: column; align-items: start; margin-bottom: 18px; gap: 14px }
+  .date { margin-top: 4px; font-size: 12px }
+  .counts { gap: 10px; flex-wrap: wrap; font-size: 12px }
+  .counts b { font-size: 13px }
+  .counts span { gap: 4px }
+  .counts svg { display: none }
+  .counts span + span { padding-left: 10px }
+  .toolbar { padding: 0; flex-direction: column; gap: 0 }
+  .filters { padding-inline: 10px; gap: 12px; flex-wrap: wrap; justify-content: start }
+  .filters button { flex: auto }
+  .filters button, button { min-height: 44px }
+  .search { order: -1; margin-top: 10px; width: calc(100% - 20px); min-height: 42px }
+  .search input { flex: 1; width: 0; font-size: 16px }
+  .labels { display: block; padding: 0 12px }
+  .labels > span { display: none }
+  .record { grid-template-columns: 22px 1fr auto; gap: 6px; padding: 12px }
+  .amount { grid-area: 1/3; align-self: start }
+  .payment { grid-area: 2/3; justify-self: end }
+  .status { grid-column: 2/-1; flex-direction: row; column-gap: 10px; flex-wrap: wrap }
+  .arrow { display: none }
+  .doctor { grid-column: 2; font-size: 12px }
+  .doctor small { display: inline; margin-left: 6px }
+  .check span { display: inline }
+  .labels .check { min-height: 44px; padding-block: 0; margin-block: 0 }
+  .record .check { padding-block: 14px; margin-block: -14px; align-self: start }
+  .selection { font-size: 13px; bottom: 12px; gap: 6px; padding: 7px 8px 7px 14px }
+  .selection button { padding-inline: 10px }
+  .ruleCard { padding: 16px; display: flex; flex-direction: column }
   .ruleCard h2 { font-size: 16px }
-  .evidence { gap: 12px; grid-template-columns: repeat(2, 1fr) }
   .ruleSummary { display: contents }
-  .ruleCard { display: flex; flex-direction: column }
+  .ruleMeta { gap: 8px }
+  .meter { width: 26px }
+  .evidence { gap: 12px; grid-template-columns: repeat(2, 1fr) }
   .ruleActions { order: 1; margin-top: 16px }
   .ruleActions button { flex: 1 }
   .ruleActions .error { max-width: none }
+}
+@media (max-width: 500px) {
+  .filters { gap: 0 8px }
+  .filters:has(button:nth-child(5)) button { font-size: 12px; min-width: 28px }
+  .shortLabel { display: inline }
+  .fullLabel { display: none }
+  .flag, .ruleMeta > span { font-size: 12px }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important }
+}
+@media (forced-colors: active) {
+  .check input { appearance: auto }
+  button { border: 1px solid ButtonText }
 }

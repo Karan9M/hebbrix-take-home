@@ -9,7 +9,8 @@
   .skeleton, .loadingLine { animation: breathe 1.5s ease-in-out infinite alternate }
   @keyframes breathe { from { opacity: .62 } to { opacity: 1 } }
 }
-.skeleton .filterLines { display: flex; align-items: center; gap: 24px; width: min(420px, 100%); min-height: 40px }
+.skeleton .filterLines { display: flex; align-items: center; gap: 24px; width: min(420px, 100%); min-height: 44px }
+.skeleton .filterLines:not(:has(i:nth-child(5))) { max-width: 220px }
 .skeleton .searchLine { width: 240px; height: 36px; border-radius: 9px }
 .skeleton .row > i:first-child { width: 16px; height: 16px }
 .skeleton .labels i:not(:first-child) { max-width: 56px }
@@ -38,6 +39,10 @@
   .skeleton .labels i:nth-child(n+3) { display: none }
   .skeleton .placeholder { grid-template-columns: 22px 1fr auto; gap: 12px 6px; padding: 16px 12px }
   .skeleton .doctor { display: flex }
-  .skeleton .ruleLines, .skeleton .searchLine { width: 100% }
+  .skeleton .filterLines { padding: 0 12px }
+  .skeleton .ruleLines { width: 100% }
+  .skeleton .searchLine { width: calc(100% - 20px); order: -1; margin-top: 10px; height: 42px }
+  .heading:has(+ [role=status] .skeleton) { min-height: 64px }
+  .heading:has(.date):has(+ [role=status] .skeleton) { min-height: 90px }
   .skeleton .ruleActions i { flex: 1; height: 44px }
 }

@@ -41,9 +41,11 @@ function RuleList({ filter, setFilter, saves }: ListProps) {
         {rules.data && (
           <div className="counts">
             <span>
+              <PikaIcon icon={SparkleAi01Icon} size={17} />
               <b>{suggested.length}</b> {en.suggested}
             </span>
             <span>
+              <PikaIcon icon={CheckTickCircleIcon} size={17} />
               <b>{confirmed.length}</b> {en.confirmed}
             </span>
           </div>
@@ -99,7 +101,12 @@ function RuleCard({ rule, saves }: { rule: LearnedRule; saves: RuleSaves }) {
               {en[rule.status]}
             </span>
             <span>{rule.id}</span>
-            <span>{en.confidence({ value: percent.format(rule.confidence) })}</span>
+            <span className="confidence">
+              <span className="meter" aria-hidden="true">
+                <span style={{ width: percent.format(rule.confidence) }} />
+              </span>
+              {en.confidence({ value: percent.format(rule.confidence) })}
+            </span>
           </div>
           <h2>{rule.text}</h2>
         </div>

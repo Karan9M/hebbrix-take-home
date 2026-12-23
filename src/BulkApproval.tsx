@@ -28,7 +28,7 @@ export function BulkApproval({ selected, saves, clear }: Props) {
   const risk = batch.filter(risky).length
 
   return (
-    <motion.div className="selection" initial={{ y: -4 }} animate={{ y: 0 }}>
+    <motion.div className="selection" initial={{ y: 10, scale: 0.98 }} animate={{ y: 0, scale: 1 }}>
       <span role="status">{en.selected({ count: selected.length })}</span>
       <button onClick={clear}>{en.clear}</button>
       {busy > 0 && <span role="status">{en.saving}</span>}

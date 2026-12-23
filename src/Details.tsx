@@ -1,5 +1,13 @@
 import * as Dialog from '@radix-ui/react-dialog'
-import { AlertTriangleIcon, MultipleCrossCancelIcon, SparkleAi01Icon } from '@pikaicons/core-free'
+import {
+  AlertTriangleIcon,
+  AlertCircleIcon,
+  CopyIcon,
+  BulbOnIcon,
+  UserCircleIcon,
+  MultipleCrossCancelIcon,
+  SparkleAi01Icon,
+} from '@pikaicons/core-free'
 import { PikaIcon } from '@pikaicons/react'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
@@ -14,10 +22,18 @@ import { Skeleton } from './Skeleton'
 import { draftOf, validate } from './draft'
 import type { BillSaves } from './useBillSaves'
 
+const flagIcons = {
+  possible_duplicate: CopyIcon,
+  high_amount: AlertTriangleIcon,
+  missing_info: UserCircleIcon,
+  suggested_rule_used: BulbOnIcon,
+  low_confidence: AlertCircleIcon,
+}
+
 export function Flags({ bill }: { bill: Bill }) {
   return bill.ai.riskFlags.map((flag) => (
-    <span key={flag} className="flag">
-      <PikaIcon icon={AlertTriangleIcon} size={15} />
+    <span key={flag} className={'flag ' + flag}>
+      <PikaIcon icon={flagIcons[flag]} size={15} />
       {en.flags[flag]}
     </span>
   ))
@@ -37,11 +53,12 @@ function AppliedRules({ ids }: { ids: string[] }) {
           </button>
         </p>
       )}
-      {!rules.isPending && ids.map((id) => (
-        <p key={id}>
-          <b>{id}</b> {rules.data && (rules.data.find((rule) => rule.id === id)?.text ?? en.removed)}
-        </p>
-      ))}
+      {!rules.isPending &&
+        ids.map((id) => (
+          <p key={id}>
+            <b>{id}</b> {rules.data && (rules.data.find((rule) => rule.id === id)?.text ?? en.removed)}
+          </p>
+        ))}
     </div>
   )
 }

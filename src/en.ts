@@ -86,6 +86,7 @@ export const en = {
   all: 'All',
   reviewed: 'Reviewed',
   risk: 'Needs review',
+  flagged: 'Flagged',
   patient: 'Patient',
   visit: 'Visit',
   doctor: 'Doctor',
