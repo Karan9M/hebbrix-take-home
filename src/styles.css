@@ -82,7 +82,6 @@ small { display: block; color: var(--muted); font: 400 12px/1.55 "Inter Variable
 .approved { background: #e1f5ee; color: var(--teal) }
 .rejected { background: #fff0ee; color: #aa3527 }
 .state { display: grid; justify-items: center; gap: 14px; color: var(--muted); padding: 64px 12px }
-progress { accent-color: var(--teal) }
 .veil { position: fixed; inset: 0; background: #211f1b48 }
 .drawer { display: flex; flex-direction: column; position: fixed; inset: 0 0 0 auto; width: min(100%, 520px); background: white; box-shadow: -6px 0 40px #1e191512 }
 .bar { padding: 14px 24px; border-bottom: 1px solid var(--line); gap: 10px }

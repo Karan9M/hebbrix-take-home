@@ -10,6 +10,7 @@ import { en } from './en'
 import { useState } from 'react'
 import { PencilEditIcon, CheckTickCircleIcon } from '@pikaicons/core-free'
 import { Editor } from './Editor'
+import { Skeleton } from './Skeleton'
 import { draftOf, validate } from './draft'
 import type { BillSaves } from './useBillSaves'
 
@@ -27,7 +28,7 @@ function AppliedRules({ ids }: { ids: string[] }) {
   return (
     <div className="rules">
       <h3>{en.rules}</h3>
-      {rules.isPending && <p role="status">{en.rulesLoading}</p>}
+      {rules.isPending && <Skeleton screen="applied" />}
       {rules.isError && (
         <p role="alert">
           {en.rulesError}
@@ -36,7 +37,7 @@ function AppliedRules({ ids }: { ids: string[] }) {
           </button>
         </p>
       )}
-      {ids.map((id) => (
+      {!rules.isPending && ids.map((id) => (
         <p key={id}>
           <b>{id}</b> {rules.data && (rules.data.find((rule) => rule.id === id)?.text ?? en.removed)}
         </p>

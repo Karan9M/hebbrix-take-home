@@ -123,6 +123,7 @@ test('empty list and combined slow retry modes', async ({ page }) => {
   await expect(page.getByText('No bills today.')).toBeVisible()
   await page.goto('/?mock=slow,load-error,review')
   await expect(page.getByText('Loading bills…')).toBeVisible()
+  await expect(page.locator('.placeholder').first()).toBeVisible()
   await button(page, 'Retry').click()
   await expect(page.locator('.record')).toHaveCount(17, { timeout: 6500 })
   await counts(page, 0, 0)

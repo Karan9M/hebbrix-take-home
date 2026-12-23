@@ -15,6 +15,7 @@ import { billsKey, date } from './bills'
 import { Queue } from './Queue'
 import { useBillSaves } from './useBillSaves'
 import { Rules } from './Rules'
+import { Skeleton } from './Skeleton'
 import { createSaveGuard } from './saveGuard'
 import { useRuleSaves } from './useRuleSaves'
 
@@ -63,13 +64,8 @@ export function App() {
             <Queue bills={bills.data} saves={saves} />
           ) : (
             <>
-              <h1>{en.today}</h1>
-              {bills.isPending && (
-                <div role="status" className="state">
-                  <progress />
-                  {en.loading}
-                </div>
-              )}
+              <div className="heading"><h1>{en.today}</h1></div>
+              {bills.isPending && <Skeleton screen="bills" />}
               {bills.isError && (
                 <div role="alert" className="state">
                   {en.error}

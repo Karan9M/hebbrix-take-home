@@ -146,6 +146,7 @@ test('both lists wait for explicit retry after a load error', async ({ page }) =
   await expect(retry).toBeVisible()
   await navigation(page, learned).click()
   await expect(page.getByText('Loading rules…')).toBeVisible()
+  await expect(page.locator('.skeleton .ruleCard').first()).toBeVisible()
   await expect(retry).toBeVisible()
   await navigation(page, today).click()
   await retry.click()

@@ -9,6 +9,7 @@ import { date, percent } from './bills'
 import { en } from './en'
 import type { RuleSaves } from './useRuleSaves'
 import { RuleActions } from './RuleActions'
+import { Skeleton } from './Skeleton'
 
 const filters = ['all', 'suggested', 'confirmed'] as const
 type RuleFilter = RuleStatus | 'all'
@@ -48,12 +49,7 @@ function RuleList({ filter, setFilter, saves }: ListProps) {
           </div>
         )}
       </div>
-      {rules.isPending && (
-        <div className="state" role="status">
-          <progress />
-          {en.rulesLoading}
-        </div>
-      )}
+      {rules.isPending && <Skeleton screen="rules" />}
       {rules.isError && (
         <div className="state" role="alert">
           {en.rulesError}

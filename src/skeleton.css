@@ -1,0 +1,43 @@
+.skeleton i, .loadingLine {
+  display: block;
+  width: 76%;
+  height: 11px;
+  border-radius: 4px;
+  background: var(--placeholder, #e7e9e8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton, .loadingLine { animation: breathe 1.5s ease-in-out infinite alternate }
+  @keyframes breathe { from { opacity: .62 } to { opacity: 1 } }
+}
+.skeleton .filterLines { display: flex; align-items: center; gap: 24px; width: min(420px, 100%); min-height: 40px }
+.skeleton .searchLine { width: 240px; height: 36px; border-radius: 9px }
+.skeleton .row > i:first-child { width: 16px; height: 16px }
+.skeleton .labels i:not(:first-child) { max-width: 56px }
+.skeleton .labels i:last-child, .skeleton .amount { justify-self: end }
+.skeleton .placeholder { border-top: 1px solid var(--line); min-height: 66px }
+.skeleton .identity, .skeleton .doctor, .skeleton .ruleLines, .skeleton .appliedLines, .skeleton .evidence > div {
+  display: grid;
+  gap: 8px;
+}
+.skeleton .placeholder div i + i { height: 9px; width: 35% }
+.skeleton .placeholder:nth-child(even) .identity i:first-child { width: 58% }
+.skeleton .placeholder:nth-child(3n) .status { width: 46% }
+.skeleton .payment, .skeleton .amount { width: 50px }
+.skeleton .status { width: 62% }
+.skeleton .ruleLines { width: 72%; gap: 16px }
+.skeleton .ruleLines i:first-child { height: 18px; max-width: 210px }
+.skeleton .ruleLines i:last-child { height: 16px }
+.skeleton .ruleActions { display: flex; gap: 8px }
+.skeleton .ruleActions i { height: 36px; width: 94px; border-radius: 8px }
+.skeleton .evidence > div { padding: 5px 0 }
+.skeleton .evidence i:first-child { width: 50% }
+.skeleton .appliedLines { padding-block: 10px }
+.skeleton .appliedLines i:last-child { width: 46% }
+@media (max-width: 760px) {
+  .skeleton .row.labels { display: flex; min-height: 44px }
+  .skeleton .labels i:nth-child(n+3) { display: none }
+  .skeleton .placeholder { grid-template-columns: 22px 1fr auto; gap: 12px 6px; padding: 16px 12px }
+  .skeleton .doctor { display: flex }
+  .skeleton .ruleLines, .skeleton .searchLine { width: 100% }
+  .skeleton .ruleActions i { flex: 1; height: 44px }
+}
