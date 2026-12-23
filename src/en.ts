@@ -41,6 +41,8 @@ export const en = {
   unexpected: 'Could not verify the save. Check the bill before continuing.',
   title: 'Clinic billing review',
   brand: 'Hebbrix',
+  switchDark: 'Switch to dark mode',
+  switchLight: 'Switch to light mode',
   today: 'Today’s bills',
   learned: 'What AI has learned',
   confirmRule: 'Confirm',

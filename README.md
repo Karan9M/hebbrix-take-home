@@ -8,6 +8,10 @@ Use the drawer arrows to step through the filtered queue. The drawer remembers t
 
 Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. Reloading resets the in-memory data. Try `/?mock=empty`, `/?mock=load-error` or `/?mock=slow`.
 
+The URL fragment (`#today` or `#learned`) preserves the active screen across refreshes and browser history. For example, open `/?mock=review#learned` to start with the rules and reviewer counter. Filters, selections and drafts stay in memory during navigation and reset on reload.
+
+The header toggle switches between light and dark mode. The app follows the system appearance until you choose a theme, then saves that preference locally in the browser.
+
 ## How saves work
 
 TanStack Query holds the list returned by the browser mock. React owns filters, selection and drafts. The editor validates whole rupees and positive quantities before calling the API. A successful edit replaces the cached bill with the server response and leaves approval to the manager.
@@ -29,4 +33,4 @@ App strings live in `src/en.ts`. Currency, confidence and calendar dates use Ind
 
 If Vite is already running, set `TEST_URL` to its local URL before running Playwright.
 
-Verified with Node 24 and Chrome. Lint, type checking, the production build, one component test and 17 browser tests passed. The mixed batch finished with three saves, one planned failure and zero duplicates. R-04 confirmation and retry produced two saves, one planned failure and zero duplicates. Responsive checks used 360px, 820px and 1440px browser viewports.
+Verified with Node 24 and Chrome. Lint, type checking, the production build, one component test and 19 browser tests passed. The mixed batch finished with three saves, one planned failure and zero duplicates. R-04 confirmation and retry produced two saves, one planned failure and zero duplicates. Responsive checks used 360px, 820px and 1440px browser viewports.

@@ -18,6 +18,7 @@ import { Rules } from './Rules'
 import { Skeleton } from './Skeleton'
 import { createSaveGuard } from './saveGuard'
 import { useRuleSaves } from './useRuleSaves'
+import { ThemeToggle } from './ThemeToggle'
 
 const screens = [
   { key: 'today', icon: MedicalFileIcon },
@@ -71,6 +72,7 @@ export function App() {
             )}
             {bills.isPending && <span aria-hidden="true" className="loadingLine" />}
           </div>
+          <ThemeToggle />
         </div>
       </header>
       <main className="shell">

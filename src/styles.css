@@ -4,18 +4,24 @@
 @import "./drawer.css";
 
 :root {
-  --ink: #192924;
-  --muted: #61716d;
-  --line: #e2e8e5;
-  --paper: #f6f8f7;
-  --deep: #103b33;
-  --teal: #087361;
-  --tint: #ebf6f1;
-  --warn: #945209;
-  --red: #b63b2c;
+  color-scheme: light dark;
+  --surface: light-dark(white, #182320);
+  --field: light-dark(white, #111b18);
+  --button: light-dark(white, #22312d);
+  --button-edge: light-dark(#1a3a3024, #52635f);
+  --on-accent: light-dark(white, #0b3229);
+  --ink: light-dark(#192924, #e9f1ee);
+  --muted: light-dark(#61716d, #a3b6b0);
+  --line: light-dark(#e2e8e5, #32413e);
+  --paper: light-dark(#f6f8f7, #101716);
+  --deep: light-dark(#103b33, #102d28);
+  --teal: light-dark(#087361, #80dec2);
+  --tint: light-dark(#ebf6f1, #183c34);
+  --warn: light-dark(#945209, #f1bc76);
+  --red: light-dark(#b63b2c, #ff9686);
   --mono: "Geist Mono Variable", monospace;
   --ease: cubic-bezier(.2,.8,.2,1);
-  --placeholder: #e1e7e4;
+  --placeholder: light-dark(#e1e7e4, #334340);
   font: 14px/1.48 "Geist Variable", sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -33,29 +39,32 @@ button {
   min-height: 36px;
   border-radius: 8px;
   padding: 0 13px;
-  background: white;
+  background: var(--button);
   font-size: 13px;
   font-weight: 530;
   letter-spacing: -.01em;
-  box-shadow: 0 0 0 1px #1a3a3024, 0 2px 3px #1832280a;
+  box-shadow: 0 0 0 1px var(--button-edge), 0 2px 3px light-dark(#1832280a, #0003);
   transition: transform 140ms var(--ease), background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 button:disabled { cursor: default; opacity: .63 }
 button:enabled:active:not(.patient, nav button, .filters button) { transform: scale(.97) }
+button.primary { color: var(--on-accent) }
 button.primary, button.destructive {
-  color: white;
   background: var(--teal);
   box-shadow: inset 0 1px 0 #ffffff38, 0 0 0 1px #00342c36, 0 2px 3px #00342c16;
 }
-button.destructive { background: var(--red) }
+button.destructive { color: white; background: #ae3529 }
 .danger, .error, .feedback { color: var(--red) }
 .warning { color: var(--warn) }
 :focus-visible, .search:focus-within { outline: 2px solid var(--teal); outline-offset: 3px }
 svg { flex-shrink: 0 }
 .shell { width: min(1160px, 92%); margin-inline: auto }
 header { background: var(--deep); color: white }
-header .shell { min-height: 64px; gap: 42px }
+header .shell { min-height: 64px; gap: 18px }
+header .brand { margin-right: 24px }
+.themeToggle { width: 36px; padding: 0; flex-shrink: 0; background: #ffffff0d; color: #e0f7ed; box-shadow: inset 0 0 0 1px #ffffff24 }
+.themeToggle:focus-visible { outline-color: #95e8c8 }
 .brand, h1, h2, h3 { font-weight: 610; letter-spacing: -.035em }
 .brand { font-size: 22px; letter-spacing: -.055em; gap: 8px }
 .brand svg { color: #95e8c8 }
@@ -84,13 +93,13 @@ small { display: block; font-weight: 420; font-size: 12px; letter-spacing: 0 }
 .heading { margin-bottom: 26px }
 .counts { gap: 20px }
 .counts span { gap: 5px; white-space: nowrap }
-.counts span + span { padding-left: 20px; border-left: 1px solid #d8dfdc }
+.counts span + span { padding-left: 20px; border-left: 1px solid light-dark(#d8dfdc, #364742) }
 .counts b { color: var(--ink); font-size: 15px; font-weight: 600 }
 .counts svg { margin-right: 3px }
 .counts span:last-child svg { color: var(--teal) }
 .counts .warning { color: var(--muted) }
-.counts .warning svg { color: #bd6e12 }
-.toolbar { min-height: 56px; background: white; border-radius: 14px 14px 0 0; padding: 0 20px; border: 1px solid var(--line); border-bottom: 0 }
+.counts .warning svg { color: light-dark(#bd6e12, #efac61) }
+.toolbar { min-height: 56px; background: var(--surface); border-radius: 14px 14px 0 0; padding: 0 20px; border: 1px solid var(--line); border-bottom: 0 }
 .filters { gap: 24px; align-self: stretch; align-items: stretch }
 .shortLabel { display: none }
 .filters button { font-size: 14px; color: var(--muted); font-weight: 480 }
@@ -98,26 +107,26 @@ small { display: block; font-weight: 420; font-size: 12px; letter-spacing: 0 }
 .highlight { background: var(--teal) }
 .filters button span.relative { transition: transform .14s var(--ease) }
 .filters button:active span.relative { transform: scale(.96) }
-.search { color: var(--muted); border: 1px solid #d7dfdb; border-radius: 8px; padding: 0 10px; height: 34px; font-size: 13px; box-shadow: 0 1px 2px #172c2106 }
+.search { color: var(--muted); border: 1px solid light-dark(#d7dfdb, #495d57); border-radius: 8px; padding: 0 10px; height: 34px; font-size: 13px; box-shadow: 0 1px 2px #172c2106 }
 .search input { width: 200px; outline: none; color: var(--ink) }
 .search input::placeholder { color: var(--muted) }
-.panel { background: white; border: 1px solid var(--line); border-radius: 0 0 14px 14px; box-shadow: 0 2px 4px #15271d04 }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 0 0 14px 14px; box-shadow: 0 2px 4px #15271d04 }
 .row { position: relative; display: grid; align-items: center; grid-template-columns: 18px 1.18fr 1.2fr .8fr 1.55fr .6fr 16px; gap: 16px; padding: 11px 20px }
-.labels { color: #566762; font-weight: 500; font-size: 12px; background: #f8faf9; padding-block: 10px }
-.record { border-top: 1px solid #eaf0ed; scroll-margin-bottom: 120px; transition: background-color .14s ease }
+.labels { color: light-dark(#566762, #b5c5c0); font-weight: 500; font-size: 12px; background: light-dark(#f8faf9, #1d2a27); padding-block: 10px }
+.record { border-top: 1px solid light-dark(#eaf0ed, #2b3936); scroll-margin-bottom: 120px; transition: background-color .14s ease }
 .record:last-child { border-radius: 0 0 14px 14px }
 .record:has(input:checked) { background: var(--tint) }
-.patient { position: static; display: block; text-align: left; font-size: 14px; font-weight: 575; letter-spacing: -.015em; color: #172822 }
+.patient { position: static; display: block; text-align: left; font-size: 14px; font-weight: 575; letter-spacing: -.015em; color: var(--ink) }
 .patient::after { content: ""; position: absolute; inset: 0 }
 .patient small, .ruleMeta > span:nth-child(2), .rules b { font: 430 11.5px/1.55 var(--mono); color: var(--muted) }
 .patient small, .doctor small { margin-top: 2px }
 .doctor { font-size: 14px }
 .amount { font-weight: 590; font-size: 15px; text-align: right; letter-spacing: -.01em; white-space: nowrap }
-.arrow { color: #87948f; transition: transform 150ms var(--ease), color 150ms ease }
+.arrow { color: light-dark(#87948f, #8ba099); transition: transform 150ms var(--ease), color 150ms ease }
 .status { display: flex; align-items: start; flex-direction: column; gap: 3px }
 .flag, .pending, .approved, .rejected { font-size: 13px; font-weight: 490; display: inline-flex; align-items: center; gap: 6px }
 .flag { color: var(--warn) }
-.flag svg { color: #b8660c }
+.flag svg { color: light-dark(#b8660c, #efb46c) }
 .possible_duplicate, .possible_duplicate svg, .rejected { color: var(--red) }
 .pending { color: var(--muted) }
 .approved { color: var(--teal) }
@@ -127,19 +136,19 @@ small { display: block; font-weight: 420; font-size: 12px; letter-spacing: 0 }
 .status .pending::before, .bar .pending::before { background: transparent; border: 1.5px solid #92a19b }
 .state { display: grid; justify-items: center; gap: 14px; color: var(--muted); padding: 64px 12px }
 .check { position: relative; display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 12px; margin: -12px; cursor: pointer }
-.check input { appearance: none; width: 16px; height: 16px; background: white; border: 1px solid #a1aea8; border-radius: 4px; cursor: pointer; display: grid; place-items: center; transition: background-color 130ms ease, border-color 130ms ease }
+.check input { appearance: none; width: 16px; height: 16px; background: var(--surface); border: 1px solid light-dark(#a1aea8, #768e87); border-radius: 4px; cursor: pointer; display: grid; place-items: center; transition: background-color 130ms ease, border-color 130ms ease }
 .check input:disabled { opacity: .38; cursor: default }
 .check input:is(:checked,:indeterminate) { background: var(--teal); border-color: var(--teal) }
-.check input::before { content: ""; width: 8px; height: 5px; border: solid white; border-width: 0 0 1.7px 1.7px; transform: translateY(-1px) rotate(-45deg) scale(.7); opacity: 0; transition: transform 140ms var(--ease), opacity .1s }
+.check input::before { content: ""; width: 8px; height: 5px; border: solid var(--on-accent); border-width: 0 0 1.7px 1.7px; transform: translateY(-1px) rotate(-45deg) scale(.7); opacity: 0; transition: transform 140ms var(--ease), opacity .1s }
 .check input:checked::before { opacity: 1; transform: translateY(-1px) rotate(-45deg) }
-.check input:indeterminate::before { opacity: 1; height: 2px; background: white; transform: none }
+.check input:indeterminate::before { opacity: 1; height: 2px; background: var(--on-accent); transform: none }
 .check span { display: none }
 .record .check, .feedback button { z-index: 1; position: relative }
 .feedback button { padding: 0 8px; text-decoration: underline; background: none; box-shadow: none }
 .selection {
   position: fixed; bottom: 24px; inset-inline: 0; margin-inline: auto; z-index: 2;
   width: fit-content; max-width: 94%; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
-  padding: 9px 10px 9px 18px; border-radius: 14px; background: #183b33; color: white;
+  padding: 9px 10px 9px 18px; border-radius: 14px; background: light-dark(#183b33, #255447); color: white;
   box-shadow: 0 6px 24px #122d2529, 0 1px 4px #122d251a;
 }
 .selection button:first-of-type { margin-right: auto; color: #d7e6e0; background: transparent; box-shadow: none }
@@ -159,30 +168,33 @@ body:has(#mock-api-review) footer { padding-bottom: 72px }
 .ruleActions button.danger { color: var(--muted); background: transparent; box-shadow: none }
 .ruleMeta { color: var(--muted); font-size: 12px; flex-wrap: wrap }
 .ruleMeta > span { gap: 6px }
-.ruleMeta .pending { color: #795110 }
+.ruleMeta .pending { color: var(--warn) }
 .ruleMeta .confidence { border-left: 1px solid var(--line); padding-left: 12px }
-.meter { width: 42px; height: 6px; border-radius: 3px; background: #e2eae6; overflow: hidden }
-.meter span { display: block; height: 100%; background: #428574 }
+.meter { width: 42px; height: 6px; border-radius: 3px; background: light-dark(#e2eae6, #3e4c49); overflow: hidden }
+.meter span { display: block; height: 100%; background: light-dark(#428574, #78cdb4) }
 .ruleCard h2 { margin-top: 9px; font-size: 17px; letter-spacing: -.02em; text-wrap: pretty; font-weight: 565 }
 .evidence { display: grid; grid-template-columns: .8fr 1.2fr 1fr 1fr 1fr 2fr; gap: 16px; margin-top: 18px }
 .evidence dt { font-size: 12px; color: var(--muted) }
 .evidence dd { text-align: left; margin-top: 3px; font-size: 13px; font-weight: 470 }
 
 @media (hover: hover) {
-  button:enabled:hover { background-color: #f4f7f5 }
-  button.primary:enabled:hover { background-color: #075e51 }
-  button.destructive:enabled:hover { background-color: #982d21 }
+  header .themeToggle:enabled:hover { background: #ffffff1c }
+  button:enabled:hover { background-color: light-dark(#f4f7f5, #2b3b37) }
+  button.primary:enabled:hover { background-color: light-dark(#075e51, #8ce9cd) }
+  button.destructive:enabled:hover { background-color: light-dark(#982d21, #992f25) }
   .selection button.primary:enabled:hover { background-color: #e2fff2 }
   .selection button:first-of-type:hover { background: #ffffff14 }
-  .ruleActions button.danger:enabled:hover { color: var(--red); background: #fff3f0 }
+  .ruleActions button.danger:enabled:hover { color: var(--red); background: light-dark(#fff3f0, #472d29) }
   header nav button:enabled:hover { color: white; background: transparent }
   .filters button:enabled:hover, .patient:enabled:hover { color: var(--teal); background: transparent }
-  .record:hover { background-color: #f5f9f7 }
-  .record:has(.patient:active) { background-color: #eaf2ee }
+  .record:hover { background-color: light-dark(#f5f9f7, #20312d) }
+  .record:has(.patient:active) { background-color: light-dark(#eaf2ee, #274339) }
   .record:hover .arrow { color: var(--teal); transform: translateX(2px) }
   .check:hover input:enabled { border-color: var(--teal) }
 }
 @media (max-width: 980px) {
+  header .brand { margin-right: 0 }
+  .themeToggle { width: 44px; min-height: 44px; background: transparent; box-shadow: none }
   header .shell { flex-wrap: wrap; padding-block: 12px 0; gap: 6px }
   header nav { order: 3; width: 100% }
   header nav button { min-height: 44px }
@@ -199,7 +211,7 @@ body:has(#mock-api-review) footer { padding-bottom: 72px }
   header nav button { font-size: 13px; flex: auto; gap: 5px; padding-inline: 0 }
   .brand { font-size: 19px; gap: 4px }
   .brand svg { width: 23px }
-  .clinic { font-size: 11px; max-width: 58%; text-align: right; justify-content: end; min-height: 33px; text-wrap: balance }
+  .clinic { font-size: 11px; max-width: calc(100% - 154px); text-align: right; justify-content: end; min-height: 33px; text-wrap: balance }
   .clinic svg { display: none }
   main { padding-top: 24px; padding-bottom: 190px }
   h1 { font-size: 26px }
