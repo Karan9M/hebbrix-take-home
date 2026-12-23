@@ -2,6 +2,8 @@
 
 **Today’s bills** lets the clinic manager inspect flagged bills first, search by patient or ID, edit charges, reject with a reason or approve individually and in batches.
 
+Use the drawer arrows to step through the filtered queue. The drawer remembers the order from when it opened, so approving an item in Pending keeps the next patient in sequence. Escape returns focus to the current row or the search box if the row has left the queue.
+
 **What AI has learned** shows suggested rules first. Inspect their confidence, correction history and example bills, confirm a suggestion or remove a rule. Both screens share the rules query. Removing a rule leaves its ID, original AI notes and warnings on today’s bills.
 
 Use Node.js 24 and npm. Run `npm ci` and `npm run dev`. Reloading resets the in-memory data. Try `/?mock=empty`, `/?mock=load-error` or `/?mock=slow`.
@@ -27,4 +29,4 @@ App strings live in `src/en.ts`. Currency, confidence and calendar dates use Ind
 
 If Vite is already running, set `TEST_URL` to its local URL before running Playwright.
 
-Verified with Node 24 and Chrome. Lint, type checking, the production build, one component test and 16 browser tests passed. The mixed batch finished with three saves, one planned failure and zero duplicates. R-04 confirmation and retry produced two saves, one planned failure and zero duplicates. Responsive checks used 360px, 820px and 1440px browser viewports.
+Verified with Node 24 and Chrome. Lint, type checking, the production build, one component test and 17 browser tests passed. The mixed batch finished with three saves, one planned failure and zero duplicates. R-04 confirmation and retry produced two saves, one planned failure and zero duplicates. Responsive checks used 360px, 820px and 1440px browser viewports.

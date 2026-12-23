@@ -6,6 +6,6 @@ The initial HTML omitted a favicon. Chrome logged a 404 even though manual retry
 
 Codex added the learned rules screen, shared the save guard across both screens and wrote Playwright tests for partial failures, retries and cross-screen state. The R-04 test compares the AI summary on B-1014 before and after removing the rule.
 
-Codex implemented the bills queue, actions and tests. The better-ui and emil-design-eng skills guided surface and motion choices. The warm palette, dotted dividers and Inter and Schibsted Grotesk pairing came from Karan’s my-portfolio project.
+Codex implemented the bills queue, actions and tests. The first version drew on Karan’s my-portfolio project. After Karan’s feedback, Codex used the ui-research, better-ui, better-motion and emil-design-eng skills to revise loading, typography, controls and interactions. The current version uses Geist and Geist Mono with PikaIcons and Motion for React.
 
-Codex initially animated the entire bill drawer from zero opacity. A 360px screenshot during entry showed the queue text through the bill details, even with reduced motion enabled. The drawer now stays opaque and uses only a short translation that Motion suppresses for reduced motion.
+Codex introduced a race when adding the drawer exit animation. The queue accepted clicks while the old drawer was still closing. In the slow B-1003 Playwright test, reopening the bill lost the click, even though the mock counted exactly one save. The fix keeps the modal active until Motion signals that the exit has finished. The rapid-reopen test passed twice in succession after the fix.
