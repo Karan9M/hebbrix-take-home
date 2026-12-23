@@ -15,6 +15,8 @@ import { billsKey, date } from './bills'
 import { Queue } from './Queue'
 import { useBillSaves } from './useBillSaves'
 import { Rules } from './Rules'
+import { createSaveGuard } from './saveGuard'
+import { useRuleSaves } from './useRuleSaves'
 
 const screens = [
   { key: 'today', icon: MedicalFileIcon },
@@ -23,7 +25,9 @@ const screens = [
 
 export function App() {
   const [screen, setScreen] = useState<(typeof screens)[number]['key']>('today')
-  const saves = useBillSaves()
+  const [guard] = useState(createSaveGuard)
+  const saves = useBillSaves(guard)
+  const ruleSaves = useRuleSaves(guard)
   const bills = useQuery({ queryKey: billsKey, queryFn: getTodaysBills })
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.16, ease: 'easeOut' }}>
@@ -80,7 +84,7 @@ export function App() {
           )}
         </div>
         <div hidden={screen !== 'learned'}>
-          <Rules active={screen === 'learned'} />
+          <Rules active={screen === 'learned'} saves={ruleSaves} />
         </div>
       </main>
     </MotionConfig>

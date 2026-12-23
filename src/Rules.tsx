@@ -7,18 +7,22 @@ import type { LearnedRule, RuleStatus } from '../mock-api'
 import { rulesQuery } from './queryClient'
 import { date, percent } from './bills'
 import { en } from './en'
+import type { RuleSaves } from './useRuleSaves'
+import { RuleActions } from './RuleActions'
 
 const filters = ['all', 'suggested', 'confirmed'] as const
 type RuleFilter = RuleStatus | 'all'
 
-export function Rules({ active }: { active: boolean }) {
+export function Rules({ active, saves }: { active: boolean; saves: RuleSaves }) {
   const [filter, setFilter] = useState<RuleFilter>('all')
   if (!active) return null
 
-  return <RuleList filter={filter} setFilter={setFilter} />
+  return <RuleList filter={filter} setFilter={setFilter} saves={saves} />
 }
 
-function RuleList({ filter, setFilter }: { filter: RuleFilter; setFilter: (filter: RuleFilter) => void }) {
+type ListProps = { filter: RuleFilter; setFilter: (filter: RuleFilter) => void; saves: RuleSaves }
+
+function RuleList({ filter, setFilter, saves }: ListProps) {
   const rules = useQuery(rulesQuery)
   const data = rules.data ?? []
   const suggested = data.filter((rule) => rule.status === 'suggested')
@@ -28,6 +32,9 @@ function RuleList({ filter, setFilter }: { filter: RuleFilter; setFilter: (filte
 
   return (
     <>
+      <div role="status" className="sr-only">
+        {saves.announcement}
+      </div>
       <div className="heading">
         <h1>{en.learned}</h1>
         {rules.data && (
@@ -74,7 +81,7 @@ function RuleList({ filter, setFilter }: { filter: RuleFilter; setFilter: (filte
           )}
           <div className="ruleList">
             {visible.map((rule) => (
-              <RuleCard rule={rule} key={rule.id} />
+              <RuleCard rule={rule} key={rule.id} saves={saves} />
             ))}
           </div>
         </>
@@ -83,7 +90,7 @@ function RuleList({ filter, setFilter }: { filter: RuleFilter; setFilter: (filte
   )
 }
 
-function RuleCard({ rule }: { rule: LearnedRule }) {
+function RuleCard({ rule, saves }: { rule: LearnedRule; saves: RuleSaves }) {
   const source = rule.learnedFrom
   const suggested = rule.status === 'suggested'
   return (
@@ -100,6 +107,7 @@ function RuleCard({ rule }: { rule: LearnedRule }) {
           </div>
           <h2>{rule.text}</h2>
         </div>
+        <RuleActions rule={rule} saves={saves} />
       </div>
       <dl className="evidence">
         <div>

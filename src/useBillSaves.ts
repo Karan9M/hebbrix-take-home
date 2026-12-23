@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import type { SaveGuard } from './saveGuard'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   approveBill,
@@ -19,7 +20,8 @@ type Change =
   | { kind: 'edit'; lines: BillLine[]; discount: number }
 
 type Save = { kind: Change['kind'] } & (
-  { pending: true; message?: never } | { pending: false; message: string; retryable: boolean }
+  | { pending: true; message?: never }
+  | { pending: false; message: string; retryable: boolean }
 )
 type Saves = Record<string, Save | undefined>
 
@@ -34,14 +36,12 @@ function saveOne(id: string, change: Exclude<Change, { kind: 'bulk' }>) {
   }
 }
 
-export function useBillSaves() {
+export function useBillSaves(guard: SaveGuard) {
   const client = useQueryClient()
   const [states, setStates] = useState<Saves>({})
-  // All entry points see reservations immediately, including before React renders.
-  const locks = useRef(new Set<string>())
 
   function clear(id: string) {
-    if (!locks.current.has(id)) setStates((old) => ({ ...old, [id]: undefined }))
+    setStates((old) => (old[id]?.pending ? old : { ...old, [id]: undefined }))
   }
 
   async function save(ids: string[], change: Change) {
@@ -50,15 +50,14 @@ export function useBillSaves() {
     if (change.kind !== 'bulk' && unique.length !== 1) return false
     if (
       !unique.length ||
-      unique.some(
-        (id) => locks.current.has(id) || !bills?.some((bill) => bill.id === id && bill.status === 'pending'),
-      )
+      unique.some((id) => !bills?.some((bill) => bill.id === id && bill.status === 'pending'))
     )
       return false
 
+    const release = guard.acquire('bill', unique)
+    if (!release) return false
     const saving: Saves = {}
     for (const id of unique) {
-      locks.current.add(id)
       saving[id] = { kind: change.kind, pending: true }
     }
     setStates((old) => ({ ...old, ...saving }))
@@ -94,10 +93,10 @@ export function useBillSaves() {
         client.setQueryData<Bill[]>(billsKey, (old) => old?.map((bill) => results.get(bill.id) ?? bill))
       }
       for (const id of unique) {
-        locks.current.delete(id)
         if (results.has(id)) finished[id] = undefined
       }
       setStates((old) => ({ ...old, ...finished }))
+      release()
       if (reconcile) void client.invalidateQueries({ queryKey: billsKey })
     }
     return results.size === unique.length

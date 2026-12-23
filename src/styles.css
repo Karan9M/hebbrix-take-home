@@ -211,6 +211,9 @@ header nav button[aria-current] { color: var(--teal) }
 .ruleCard { padding: 20px 24px }
 .ruleSummary, .ruleMeta, .ruleMeta > span:first-child { display: flex; align-items: center; gap: 12px }
 .ruleSummary { justify-content: space-between }
+.ruleActions { flex-shrink: 0; font-size: 13px }
+.ruleActions .error { font-size: 12px; max-width: 240px; margin-top: 6px }
+.ruleActions button { padding-inline: 12px }
 .ruleMeta { color: var(--muted); font-size: 12px; flex-wrap: wrap }
 .ruleMeta > span:first-child { gap: 5px }
 .ruleMeta > span:last-child { border-left: 1px solid var(--line); padding-left: 12px }
@@ -231,5 +234,9 @@ header nav button[aria-current] { color: var(--teal) }
   .ruleSummary { flex-direction: column; align-items: start }
   .ruleCard h2 { font-size: 16px }
   .evidence { gap: 12px; grid-template-columns: repeat(2, 1fr) }
-  .evidence div:last-child { grid-column: 1 / -1 }
+  .ruleSummary { display: contents }
+  .ruleCard { display: flex; flex-direction: column }
+  .ruleActions { order: 1; margin-top: 16px }
+  .ruleActions button { flex: 1 }
+  .ruleActions .error { max-width: none }
 }
