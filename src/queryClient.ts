@@ -9,8 +9,15 @@ export const rulesQuery = queryOptions({
 export function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
-      queries: { retry: false, retryOnMount: false, staleTime: Infinity },
-      mutations: { retry: false },
+      queries: {
+        // The mock runs locally. A failed load stays visible until the manager retries.
+        networkMode: 'always',
+        retry: false,
+        retryOnMount: false,
+        refetchOnReconnect: false,
+        refetchOnWindowFocus: false,
+        staleTime: Infinity,
+      },
     },
   })
 }
