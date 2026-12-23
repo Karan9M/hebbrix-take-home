@@ -1,4 +1,10 @@
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, queryOptions } from '@tanstack/react-query'
+import { getLearnedRules } from '../mock-api'
+
+export const rulesQuery = queryOptions({
+  queryKey: ['rules'],
+  queryFn: getLearnedRules,
+})
 
 export function createQueryClient() {
   return new QueryClient({

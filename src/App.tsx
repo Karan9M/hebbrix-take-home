@@ -1,14 +1,28 @@
 import { PikaIcon } from '@pikaicons/react'
-import { CalendarIcon, MedicalCrossSolidIcon, RefreshIcon } from '@pikaicons/core-free'
+import {
+  CalendarIcon,
+  MedicalCrossSolidIcon,
+  RefreshIcon,
+  MedicalFileIcon,
+  SparkleAi01Icon,
+} from '@pikaicons/core-free'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { MotionConfig } from 'motion/react'
+import { motion, MotionConfig } from 'motion/react'
 import { getTodaysBills } from '../mock-api'
 import { en } from './en'
 import { billsKey, date } from './bills'
 import { Queue } from './Queue'
 import { useBillSaves } from './useBillSaves'
+import { Rules } from './Rules'
+
+const screens = [
+  { key: 'today', icon: MedicalFileIcon },
+  { key: 'learned', icon: SparkleAi01Icon },
+] as const
 
 export function App() {
+  const [screen, setScreen] = useState<(typeof screens)[number]['key']>('today')
   const saves = useBillSaves()
   const bills = useQuery({ queryKey: billsKey, queryFn: getTodaysBills })
   return (
@@ -20,6 +34,19 @@ export function App() {
             {en.brand}
           </div>
           <span className="clinic">{bills.data?.[0]?.clinic}</span>
+          <nav>
+            {screens.map(({ key, icon }) => (
+              <button
+                key={key}
+                aria-current={screen === key ? 'page' : undefined}
+                onClick={() => setScreen(key)}
+              >
+                <PikaIcon icon={icon} size={18} />
+                {en[key]}
+                {screen === key && <motion.span className="navLine" layoutId="screen" />}
+              </button>
+            ))}
+          </nav>
           <span className="date">
             <PikaIcon icon={CalendarIcon} size={17} />
             {date()}
@@ -27,29 +54,34 @@ export function App() {
         </div>
       </header>
       <main className="shell">
-        {bills.data?.length ? (
-          <Queue bills={bills.data} saves={saves} />
-        ) : (
-          <>
-            <h1>{en.today}</h1>
-            {bills.isPending && (
-              <div role="status" className="state">
-                <progress />
-                {en.loading}
-              </div>
-            )}
-            {bills.isError && (
-              <div role="alert" className="state">
-                {en.error}
-                <button disabled={bills.isFetching} onClick={() => void bills.refetch()}>
-                  <PikaIcon icon={RefreshIcon} size={18} />
-                  {bills.isFetching ? en.loading : en.retry}
-                </button>
-              </div>
-            )}
-            {bills.isSuccess && <p className="state">{en.empty}</p>}
-          </>
-        )}
+        <div hidden={screen !== 'today'}>
+          {bills.data?.length ? (
+            <Queue bills={bills.data} saves={saves} />
+          ) : (
+            <>
+              <h1>{en.today}</h1>
+              {bills.isPending && (
+                <div role="status" className="state">
+                  <progress />
+                  {en.loading}
+                </div>
+              )}
+              {bills.isError && (
+                <div role="alert" className="state">
+                  {en.error}
+                  <button disabled={bills.isFetching} onClick={() => void bills.refetch()}>
+                    <PikaIcon icon={RefreshIcon} size={18} />
+                    {bills.isFetching ? en.loading : en.retry}
+                  </button>
+                </div>
+              )}
+              {bills.isSuccess && <p className="state">{en.empty}</p>}
+            </>
+          )}
+        </div>
+        <div hidden={screen !== 'learned'}>
+          <Rules active={screen === 'learned'} />
+        </div>
       </main>
     </MotionConfig>
   )

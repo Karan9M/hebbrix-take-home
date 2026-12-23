@@ -3,7 +3,8 @@ import { AlertTriangleIcon, MultipleCrossCancelIcon, SparkleAi01Icon } from '@pi
 import { PikaIcon } from '@pikaicons/react'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
-import { getLearnedRules, type Bill } from '../mock-api'
+import type { Bill } from '../mock-api'
+import { rulesQuery } from './queryClient'
 import { date, money, percent, subtotal } from './bills'
 import { en } from './en'
 import { useState } from 'react'
@@ -22,7 +23,7 @@ export function Flags({ bill }: { bill: Bill }) {
 }
 
 function AppliedRules({ ids }: { ids: string[] }) {
-  const rules = useQuery({ queryKey: ['rules'], queryFn: getLearnedRules })
+  const rules = useQuery(rulesQuery)
   return (
     <div className="rules">
       <h3>{en.rules}</h3>
