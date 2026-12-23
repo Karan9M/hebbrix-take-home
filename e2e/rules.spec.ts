@@ -115,6 +115,8 @@ test('shows source evidence, filters and preserves queue state on a phone', asyn
   const cards = page.getByRole('article')
   await expect(cards).toHaveCount(5)
   await expect(cards.first()).toHaveAccessibleName('R-03')
+  const example = cards.first().getByText('B-0990', { exact: true })
+  expect(await example.evaluate(node => node.getClientRects().length)).toBe(1)
   const dressing = page.getByRole('article', { name: 'R-04' })
   await expect(dressing).toContainText('62% confidence')
   await expect(dressing).toContainText('Front desk')

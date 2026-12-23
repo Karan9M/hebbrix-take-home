@@ -132,7 +132,14 @@ function RuleCard({ rule, saves }: { rule: LearnedRule; saves: RuleSaves }) {
         </div>
         <div>
           <dt>{en.examples}</dt>
-          <dd>{source.exampleBillIds.join(', ')}</dd>
+          <dd>
+            {source.exampleBillIds.map((id, index) => (
+              <span key={id}>
+                {index > 0 && ', '}
+                <span className="whitespace-nowrap">{id}</span>
+              </span>
+            ))}
+          </dd>
         </div>
       </dl>
     </article>
