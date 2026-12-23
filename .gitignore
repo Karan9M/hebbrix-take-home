@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.local
+.env*
+*.log
+.agents/
+skills-lock.json
+.vscode/
+.idea/
+.vercel/
