@@ -69,6 +69,7 @@ function AppliedRules({ ids }: { ids: string[] }) {
 
 type Props = {
   bill: Bill
+  approve: () => void
   visible: Bill[]
   navigate: (id: string) => void
   close: () => void
@@ -76,7 +77,7 @@ type Props = {
   saves: BillSaves
 }
 
-export function Details({ bill, visible, navigate, close, saves, restoreFocus }: Props) {
+export function Details({ bill, approve, visible, navigate, close, saves, restoreFocus }: Props) {
   const { patient } = bill
   const [closing, setClosing] = useState(false)
   const [discardTarget, setDiscardTarget] = useState<'close' | 'view' | null>(null)
@@ -261,7 +262,7 @@ export function Details({ bill, visible, navigate, close, saves, restoreFocus }:
                       <button
                         className="primary"
                         disabled={busy || failure?.retryable === false}
-                        onClick={() => void saves.save([bill.id], { kind: 'approve' })}
+                        onClick={approve}
                       >
                         <PikaIcon icon={CheckTickCircleIcon} size={17} />
                         {busy ? en.saving : failure ? en.retry : en.approve}

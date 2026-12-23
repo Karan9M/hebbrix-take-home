@@ -75,7 +75,11 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
       bill.status === 'pending' && (!state || (!state.pending && state.retryable && state.kind === 'bulk'))
     )
   })
-  const selected = visible.filter((bill) => bill.status === 'pending' && selection.includes(bill.id))
+  const selected = visible.filter((bill) => {
+    const state = saves.states[bill.id]
+    const awaitingBulk = state?.pending && state.kind === 'bulk'
+    return selection.includes(bill.id) && (awaitingBulk || eligible.includes(bill))
+  })
   const allChecked = eligible.length > 0 && eligible.every((bill) => selection.includes(bill.id))
 
   function selectAll() {
@@ -189,7 +193,9 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
               {en[bill.paymentMode]}
             </span>
             <div className="status">
-              {(!risky(bill) || filter === 'all') && <span className={bill.status}>{en[bill.status]}</span>}
+              <span className={risky(bill) && filter !== 'all' ? 'sr-only' : bill.status}>
+                {en[bill.status]}
+              </span>
               <Flags bill={bill} />
               <SaveStatus bill={bill} saves={saves} />
             </div>
@@ -214,6 +220,10 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
       {active && (
         <Details
           bill={active}
+          approve={() => {
+            setSelection(ids => ids.filter(id => id !== active.id))
+            void saves.save([active.id], { kind: 'approve' })
+          }}
           visible={visible}
           navigate={setOpenId}
           saves={saves}

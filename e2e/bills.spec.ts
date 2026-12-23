@@ -136,6 +136,25 @@ test('mobile duplicate inspection, keyboard dismissal and filtering', async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 })
 
+test('an individual failure cannot inflate a subsequent bulk selection', async ({ page }) => {
+  await page.goto('/?mock=review')
+  await page.getByLabel('Select B-1004').check()
+  await page.getByText('B-1004', { exact: true }).click()
+  await button(page, 'Approve').click()
+  await expect(button(page, 'Retry')).toBeVisible()
+  await button(page, 'Close').click()
+  await page.getByLabel('Select B-1006').check()
+  await expect(page.getByLabel('Select B-1004')).not.toBeChecked()
+  await expect(page.getByText('1 selected')).toBeVisible()
+  await button(page, 'Approve 1 bill').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('B-1006')
+  await expect(dialog).not.toContainText('B-1004')
+  await button(page, 'Confirm approval').click()
+  await expect(page.locator('.record').getByText('B-1006')).toHaveCount(0)
+  await counts(page, 2, 1)
+})
+
 test('empty list and combined slow retry modes', async ({ page }) => {
   await page.goto('/?mock=empty')
   await expect(page.getByText('No bills today.')).toBeVisible()
