@@ -6,8 +6,10 @@ import { getTodaysBills } from '../mock-api'
 import { en } from './en'
 import { billsKey, date } from './bills'
 import { Queue } from './Queue'
+import { useBillSaves } from './useBillSaves'
 
 export function App() {
+  const saves = useBillSaves()
   const bills = useQuery({ queryKey: billsKey, queryFn: getTodaysBills })
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.16, ease: 'easeOut' }}>
@@ -19,7 +21,7 @@ export function App() {
         </div>
       </header>
       <main className="shell">
-        {bills.data?.length ? <Queue bills={bills.data} /> : (
+        {bills.data?.length ? <Queue bills={bills.data} saves={saves} /> : (
           <>
             <h1>{en.today}</h1>
             {bills.isPending && <div role="status" className="state"><progress />{en.loading}</div>}

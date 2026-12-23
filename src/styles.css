@@ -146,3 +146,29 @@ td:first-child, th:first-child { text-align: left; padding-left: 0; width: 43% }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important }
 }
+.body { flex: 1 }
+footer { padding: 16px 24px; border-top: 1px solid var(--line) }
+footer p { margin-bottom: 12px; font-size: 13px }
+.actions { display: flex; gap: 8px; justify-content: end }
+.actions button:last-child { margin-left: auto }
+button.primary { background: var(--teal); color: white }
+.danger, .error, .feedback { color: #ab372a }
+.feedback:empty { display: none }
+button.destructive { background: #ae3020; color: white }
+@media (hover: hover) {
+  button.primary:enabled:hover:not(.patient) { background: #07574e }
+  button.destructive:enabled:hover:not(.patient) { background: #8a2419 }
+}
+fieldset h2 { margin-bottom: 24px }
+fieldset label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; min-width: 0 }
+fieldset input, textarea { display: block; width: 100%; color: var(--ink); border: 1px solid #918d85; border-radius: 8px; padding: 10px; font-size: 16px }
+.editLine { display: grid; grid-template-columns: 1fr 65px 88px 42px; gap: 8px; align-items: end; margin-bottom: 16px }
+.editLine button { height: 46px; padding: 0 }
+.discount { margin: 24px 0; grid-template-columns: 1fr 110px; align-items: center }
+fieldset .error { margin-top: 12px }
+@media (max-width: 500px) {
+  .editLine { grid-template-columns: 1fr 1fr 44px }
+  .editLine label:first-child { grid-column: 1/-1 }
+  footer { padding: 12px }
+  .actions button { padding-inline: 10px }
+}

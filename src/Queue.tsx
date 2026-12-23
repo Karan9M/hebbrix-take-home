@@ -6,11 +6,12 @@ import type { Bill } from '../mock-api'
 import { filterBills, money, risky } from './bills'
 import { en, type Filter } from './en'
 import { Details, Flags } from './Details'
+import type { BillSaves } from './useBillSaves'
 
 const paymentIcons = { card: CreditCardIcon, upi: QrIcon, cash: WalletIcon }
 const filters: Filter[] = ['pending', 'risk', 'approved', 'rejected', 'all']
 
-export function Queue({ bills }: { bills: Bill[] }) {
+export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
   const [filter, setFilter] = useState<Filter>('pending')
   const [search, setSearch] = useState('')
   const [openId, setOpenId] = useState<string>()
@@ -66,6 +67,9 @@ export function Queue({ bills }: { bills: Bill[] }) {
             <div className="status">
               {!risky(bill) && <span className={bill.status}>{en[bill.status]}</span>}
               <Flags bill={bill} />
+              <small aria-live="polite" className="feedback">
+                {saves.states[bill.id]?.pending ? en.saving : saves.states[bill.id]?.message}
+              </small>
             </div>
             <strong className="amount">{money.format(bill.total)}</strong>
             <PikaIcon icon={ChevronRightIcon} size={16} className="arrow" />
@@ -75,7 +79,7 @@ export function Queue({ bills }: { bills: Bill[] }) {
           <button onClick={() => { setFilter('all'); setSearch('') }}>{en.reset}</button>
         </div>}
       </div>
-      {active && <Details bill={active} close={() => setOpenId(undefined)} />}
+      {active && <Details bill={active} saves={saves} close={() => setOpenId(undefined)} />}
     </>
   )
 }
