@@ -68,6 +68,7 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
   const searchInput = useRef<HTMLInputElement>(null)
   const active = bills.find((bill) => bill.id === openId)
   const visible = filterBills(bills, filter, search)
+  const queueComplete = filter === 'pending' && !search.trim() && !visible.length
   const eligible = visible.filter((bill) => {
     const state = saves.states[bill.id]
     return (
@@ -128,7 +129,7 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
         <BulkApproval selected={selected} saves={saves} clear={() => setSelection([])} />
       )}
       <div className="panel ledger">
-        <div className="row labels">
+        <div className="row labels" hidden={!visible.length}>
           <label className="check">
             <input
               type="checkbox"
@@ -197,15 +198,15 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
           </div>
         ))}
         {!visible.length && (
-          <div className="state">
-            {en.noMatch}
+          <div className="state" role="status">
+            {queueComplete ? en.complete : en.noMatch}
             <button
               onClick={() => {
                 setFilter('all')
                 setSearch('')
               }}
             >
-              {en.reset}
+              {queueComplete ? en.showAll : en.reset}
             </button>
           </div>
         )}

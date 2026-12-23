@@ -185,3 +185,20 @@ test('tablet selection clears on search and excludes decided records', async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(820)
   await counts(page, 0, 0)
 })
+
+test('finishing the queue retries only outstanding failures and shows reviewed bills', async ({ page }) => {
+  await page.goto('/?mock=review')
+  await page.getByLabel('Select all eligible bills').check()
+  await button(page, 'Approve 17 bills').click()
+  await button(page, 'Confirm approval').click()
+  await expect(button(page, 'Retry failed (4)')).toBeVisible()
+  await counts(page, 17, 4)
+  for (const [remaining, sent, failed] of [[4, 21, 5], [1, 22, 6], [1, 23, 6]]) {
+    await button(page, 'Retry failed (' + remaining + ')').click()
+    await counts(page, sent, failed)
+  }
+  await expect(page.getByText('All bills reviewed for today.')).toBeVisible()
+  await button(page, 'Show all bills').click()
+  await expect(page.locator('.record .approved')).toHaveCount(20)
+  await counts(page, 23, 6)
+})

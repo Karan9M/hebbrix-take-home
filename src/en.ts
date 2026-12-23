@@ -81,6 +81,8 @@ export const en = {
   error: 'Could not load today’s bills.',
   retry: 'Retry',
   empty: 'No bills today.',
+  complete: 'All bills reviewed for today.',
+  showAll: 'Show all bills',
   noMatch: 'No bills match your filters.',
   reset: 'Reset filters',
   search: 'Search patient or bill ID',
