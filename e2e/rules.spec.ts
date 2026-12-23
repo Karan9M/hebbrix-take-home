@@ -129,7 +129,24 @@ test('shows source evidence, filters and preserves queue state on a phone', asyn
   await expect(page.getByLabel('Select B-1004')).toBeChecked()
   await navigation(page, learned).click()
   await expect(cards).toHaveCount(2)
-  await expect(page).toHaveURL(/\?mock=review$/)
+  await expect(page).toHaveURL(/\?mock=review#learned$/)
+})
+
+test('reload and browser history restore the active screen and preserve mock modes', async ({ page }) => {
+  await page.goto('/?mock=review')
+  await navigation(page, learned).click()
+  await page.reload()
+  await expect(navigation(page, learned)).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('article')).toHaveCount(5)
+  await navigation(page, today).click()
+  await expect(page).toHaveURL(/\?mock=review#today$/)
+  await page.goBack()
+  await expect(navigation(page, learned)).toHaveAttribute('aria-current', 'page')
+  await page.goForward()
+  await expect(navigation(page, today)).toHaveAttribute('aria-current', 'page')
+  await page.reload()
+  await expect(page.getByRole('searchbox')).toBeVisible()
+  await expectSaves(page, 0, 0)
 })
 
 test('rules stay accessible on a day without bills', async ({ page }) => {

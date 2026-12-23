@@ -6,7 +6,7 @@ import {
   MedicalFileIcon,
   SparkleAi01Icon,
 } from '@pikaicons/core-free'
-import { useState } from 'react'
+import { Activity, useState, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { motion, MotionConfig } from 'motion/react'
 import { getTodaysBills } from '../mock-api'
@@ -24,8 +24,17 @@ const screens = [
   { key: 'learned', icon: SparkleAi01Icon },
 ] as const
 
+function subscribeToScreen(onChange: () => void) {
+  window.addEventListener('hashchange', onChange)
+  return () => window.removeEventListener('hashchange', onChange)
+}
+
+function currentScreen() {
+  return window.location.hash === '#learned' ? 'learned' : 'today'
+}
+
 export function App() {
-  const [screen, setScreen] = useState<(typeof screens)[number]['key']>('today')
+  const screen = useSyncExternalStore(subscribeToScreen, currentScreen)
   const [guard] = useState(createSaveGuard)
   const saves = useBillSaves(guard)
   const ruleSaves = useRuleSaves(guard)
@@ -43,7 +52,9 @@ export function App() {
               <button
                 key={key}
                 aria-current={screen === key ? 'page' : undefined}
-                onClick={() => setScreen(key)}
+                onClick={() => {
+                  if (screen !== key) window.location.hash = key
+                }}
               >
                 <PikaIcon icon={icon} size={18} />
                 {en[key]}
@@ -63,7 +74,7 @@ export function App() {
         </div>
       </header>
       <main className="shell">
-        <div hidden={screen !== 'today'}>
+        <Activity mode={screen === 'today' ? 'visible' : 'hidden'}>
           {bills.data?.length ? (
             <Queue bills={bills.data} saves={saves} />
           ) : (
@@ -82,10 +93,8 @@ export function App() {
               {bills.isSuccess && <p className="state">{en.empty}</p>}
             </>
           )}
-        </div>
-        <div hidden={screen !== 'learned'}>
-          <Rules active={screen === 'learned'} saves={ruleSaves} />
-        </div>
+        </Activity>
+        <Rules active={screen === 'learned'} saves={ruleSaves} />
       </main>
     </MotionConfig>
   )
