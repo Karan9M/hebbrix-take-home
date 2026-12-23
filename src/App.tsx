@@ -1,30 +1,41 @@
 import { PikaIcon } from '@pikaicons/react'
-import { RefreshIcon } from '@pikaicons/core-free'
+import { CalendarIcon, MedicalCrossSolidIcon, RefreshIcon } from '@pikaicons/core-free'
 import { useQuery } from '@tanstack/react-query'
+import { MotionConfig } from 'motion/react'
 import { getTodaysBills } from '../mock-api'
 import { en } from './en'
+import { billsKey, date } from './bills'
+import { Queue } from './Queue'
 
 export function App() {
-  const bills = useQuery({ queryKey: ['bills'], queryFn: getTodaysBills })
-
+  const bills = useQuery({ queryKey: billsKey, queryFn: getTodaysBills })
   return (
-    <main className="mx-auto max-w-5xl p-6 text-slate-900">
-      <h1 className="mb-3 text-2xl font-semibold">{en.title}</h1>
-      {bills.isPending && <p role="status">{en.loading}</p>}
-      {bills.isError && (
-        <div role="alert">
-          <p>{en.error}</p>
-          <button
-            className="flex items-center gap-2 py-3 text-teal-800 underline"
-            disabled={bills.isFetching}
-            onClick={() => void bills.refetch()}
-          >
-            <PikaIcon icon={RefreshIcon} size={18} />
-            {bills.isFetching ? en.loading : en.retry}
-          </button>
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.16, ease: 'easeOut' }}>
+      <header>
+        <div className="shell flex items-center gap-3">
+          <div className="brand"><PikaIcon icon={MedicalCrossSolidIcon} size={29} />{en.brand}</div>
+          <span className="clinic">{bills.data?.[0]?.clinic}</span>
+          <span className="date"><PikaIcon icon={CalendarIcon} size={17} />{date()}</span>
         </div>
-      )}
-      {bills.isSuccess && <p>{bills.data[0]?.clinic ?? en.empty}</p>}
-    </main>
+      </header>
+      <main className="shell">
+        {bills.data?.length ? <Queue bills={bills.data} /> : (
+          <>
+            <h1>{en.today}</h1>
+            {bills.isPending && <div role="status" className="state"><progress />{en.loading}</div>}
+            {bills.isError && (
+              <div role="alert" className="state">
+                {en.error}
+                <button disabled={bills.isFetching} onClick={() => void bills.refetch()}>
+                  <PikaIcon icon={RefreshIcon} size={18} />
+                  {bills.isFetching ? en.loading : en.retry}
+                </button>
+              </div>
+            )}
+            {bills.isSuccess && <p className="state">{en.empty}</p>}
+          </>
+        )}
+      </main>
+    </MotionConfig>
   )
 }
