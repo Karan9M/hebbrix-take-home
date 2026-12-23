@@ -7,6 +7,11 @@ import {
   UserCircleIcon,
   MultipleCrossCancelIcon,
   SparkleAi01Icon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MedicalFileIcon,
+  PencilEditIcon,
+  CheckTickCircleIcon,
 } from '@pikaicons/core-free'
 import { PikaIcon } from '@pikaicons/react'
 import { useQuery } from '@tanstack/react-query'
@@ -16,7 +21,6 @@ import { rulesQuery } from './queryClient'
 import { date, money, percent, subtotal } from './bills'
 import { en } from './en'
 import { useState } from 'react'
-import { PencilEditIcon, CheckTickCircleIcon } from '@pikaicons/core-free'
 import { Editor } from './Editor'
 import { Skeleton } from './Skeleton'
 import { draftOf, validate } from './draft'
@@ -63,10 +67,22 @@ function AppliedRules({ ids }: { ids: string[] }) {
   )
 }
 
-type Props = { bill: Bill; close: () => void; saves: BillSaves; restoreFocus: () => void }
+type Props = {
+  bill: Bill
+  visible: Bill[]
+  navigate: (id: string) => void
+  close: () => void
+  restoreFocus: () => void
+  saves: BillSaves
+}
 
-export function Details({ bill, close, saves, restoreFocus }: Props) {
+export function Details({ bill, visible, navigate, close, saves, restoreFocus }: Props) {
   const { patient } = bill
+  const [closing, setClosing] = useState(false)
+  const [discardTarget, setDiscardTarget] = useState<'close' | 'view' | null>(null)
+  // Keep the queue position even when approval removes a row from the pending filter.
+  const [order] = useState(() => visible.map((item) => item.id))
+  const position = order.indexOf(bill.id)
   const [mode, setMode] = useState<'view' | 'reject' | 'edit'>('view')
   const [draft, setDraft] = useState(() => draftOf(bill))
   const [reason, setReason] = useState('')
@@ -77,17 +93,31 @@ export function Details({ bill, close, saves, restoreFocus }: Props) {
   const editable = bill.status === 'pending'
   const invalid = mode === 'edit' ? !!validate(draft).error : !reason.trim()
 
-  function cancel(exit: boolean) {
-    if (mode !== 'view') {
-      if (busy) return
-      const dirty = reason.length > 0 || JSON.stringify(draft) !== JSON.stringify(draftOf(bill))
-      if (dirty && !window.confirm(en.discard)) return
-      saves.clear(bill.id)
-      setDraft(draftOf(bill))
+  function cancel(target: 'close' | 'view') {
+    if (mode === 'view') {
+      setClosing(true)
+      return
+    }
+    if (busy) return
+    const dirty = reason.length > 0 || JSON.stringify(draft) !== JSON.stringify(draftOf(bill))
+    if (dirty) setDiscardTarget(target)
+    else discard(target)
+  }
+
+  function discard(target: 'close' | 'view') {
+    saves.clear(bill.id)
+    setDiscardTarget(null)
+    if (target === 'close') setClosing(true)
+    else {
       setReason('')
       setMode('view')
     }
-    if (exit) close()
+  }
+
+  function move(offset: number) {
+    setSaved(false)
+    setReason('')
+    navigate(order[position + offset])
   }
 
   async function submit() {
@@ -114,11 +144,11 @@ export function Details({ bill, close, saves, restoreFocus }: Props) {
     <Dialog.Root
       open
       onOpenChange={(open) => {
-        if (!open) cancel(true)
+        if (!open) cancel('close')
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="veil" />
+        <Dialog.Overlay className={closing ? 'veil leaving' : 'veil'} />
         <Dialog.Content
           asChild
           aria-describedby={undefined}
@@ -127,17 +157,54 @@ export function Details({ bill, close, saves, restoreFocus }: Props) {
             restoreFocus()
           }}
         >
-          <motion.article className="drawer" initial={{ x: 32 }} animate={{ x: 0 }}>
+          <motion.article
+            className="drawer"
+            initial={{ x: '104%' }}
+            animate={closing ? 'closed' : 'open'}
+            variants={{
+              open: { x: 0, transition: { duration: 0.32, ease: [0.2, 0.85, 0.24, 1] } },
+              closed: { x: '104%', transition: { duration: 0.17, ease: [0.4, 0, 0.8, 0.4] } },
+            }}
+            onAnimationComplete={(variant) => {
+              if (variant === 'closed') close()
+            }}
+            inert={closing}
+          >
             <div className="bar">
-              <Dialog.Title>{en.detail({ id: bill.id })}</Dialog.Title>
+              <Dialog.Title aria-live="polite">
+                <PikaIcon icon={MedicalFileIcon} size={18} />
+                {en.detail({ id: bill.id })}
+              </Dialog.Title>
               <span role="status" className={bill.status}>
                 {en[bill.status]}
               </span>
+              <div className="steps">
+                {mode === 'view' && order.length > 1 && (
+                  <>
+                    <button
+                      aria-label={en.previousBill}
+                      title={en.previousBill}
+                      disabled={position === 0}
+                      onClick={() => move(-1)}
+                    >
+                      <PikaIcon icon={ChevronLeftIcon} size={18} />
+                    </button>
+                    <button
+                      aria-label={en.nextBill}
+                      title={en.nextBill}
+                      disabled={position === order.length - 1}
+                      onClick={() => move(1)}
+                    >
+                      <PikaIcon icon={ChevronRightIcon} size={18} />
+                    </button>
+                  </>
+                )}
+              </div>
               <Dialog.Close disabled={busy && mode !== 'view'} aria-label={en.close}>
                 <PikaIcon icon={MultipleCrossCancelIcon} size={20} />
               </Dialog.Close>
             </div>
-            <div className="body" key={mode}>
+            <div className="body" key={bill.id + mode}>
               {editable && mode !== 'view' ? (
                 <fieldset disabled={busy}>
                   <h2>{patient.name}</h2>
@@ -202,7 +269,7 @@ export function Details({ bill, close, saves, restoreFocus }: Props) {
                     </>
                   ) : (
                     <>
-                      <button disabled={busy} onClick={() => cancel(false)}>
+                      <button disabled={busy} onClick={() => cancel('view')}>
                         {en.cancel}
                       </button>
                       <button
@@ -217,6 +284,21 @@ export function Details({ bill, close, saves, restoreFocus }: Props) {
                 </div>
               </footer>
             )}
+            <Dialog.Root open={discardTarget !== null} onOpenChange={() => setDiscardTarget(null)}>
+              <Dialog.Portal>
+                <Dialog.Overlay className="veil discardVeil" />
+                <Dialog.Content className="confirm discardPrompt">
+                  <Dialog.Title>{en.discard}</Dialog.Title>
+                  <Dialog.Description>{en.discardDetail({ id: bill.id })}</Dialog.Description>
+                  <div className="actions">
+                    <Dialog.Close>{en.keepEditing}</Dialog.Close>
+                    <button className="destructive" onClick={() => discardTarget && discard(discardTarget)}>
+                      {en.discardChanges}
+                    </button>
+                  </div>
+                </Dialog.Content>
+              </Dialog.Portal>
+            </Dialog.Root>
           </motion.article>
         </Dialog.Content>
       </Dialog.Portal>
@@ -228,7 +310,7 @@ function BillSummary({ bill }: { bill: Bill }) {
   const { patient, ai } = bill
   return (
     <>
-      <section>
+      <section className="patientSummary">
         <h2>{patient.name}</h2>
         <p>
           {en.age({ age: patient.age })} · {patient.phone ?? en.phoneMissing}
@@ -262,13 +344,13 @@ function BillSummary({ bill }: { bill: Bill }) {
           {en.notes}
           <small>{en.confidence({ value: percent.format(ai.confidence) })}</small>
         </h3>
-        <div className="flex flex-wrap gap-1">
+        <div className="warnings">
           <Flags bill={bill} />
         </div>
         <p>{ai.summary}</p>
         {!!ai.appliedRuleIds.length && <AppliedRules ids={ai.appliedRuleIds} />}
       </section>
-      <section>
+      <section className="charges">
         <h3>{en.items}</h3>
         <table>
           <thead>
@@ -294,7 +376,7 @@ function BillSummary({ bill }: { bill: Bill }) {
           <dt>{en.subtotal}</dt>
           <dd>{money.format(subtotal(bill.lines))}</dd>
           <dt>{en.discount}</dt>
-          <dd>−{money.format(bill.discount)}</dd>
+          <dd>{money.format(bill.discount ? -bill.discount : 0)}</dd>
           <dt>
             <strong>{en.total}</strong>
           </dt>

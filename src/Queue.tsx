@@ -64,7 +64,7 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
   const [search, setSearch] = useState('')
   const [openId, setOpenId] = useState<string>()
   const [selection, setSelection] = useState<string[]>([])
-  const opener = useRef<HTMLButtonElement>(null)
+  const activeRow = useRef<HTMLButtonElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const active = bills.find((bill) => bill.id === openId)
   const visible = filterBills(bills, filter, search)
@@ -168,10 +168,10 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
               <div>
                 <button
                   className="patient"
-                  onClick={(event) => {
-                    opener.current = event.currentTarget
-                    setOpenId(bill.id)
+                  ref={(node) => {
+                    if (node && openId === bill.id) activeRow.current = node
                   }}
+                  onClick={() => setOpenId(bill.id)}
                   aria-haspopup="dialog"
                 >
                   {bill.patient.name}
@@ -213,10 +213,12 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
       {active && (
         <Details
           bill={active}
+          visible={visible}
+          navigate={setOpenId}
           saves={saves}
           close={() => setOpenId(undefined)}
           restoreFocus={() => {
-            const target = opener.current?.isConnected ? opener.current : searchInput.current
+            const target = activeRow.current?.isConnected ? activeRow.current : searchInput.current
             target?.focus()
           }}
         />

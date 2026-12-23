@@ -27,6 +27,9 @@ export const en = {
   invalidPrice: 'Use nonnegative whole rupees and check the subtotal.',
   invalidDiscount: 'Enter a whole rupee discount between zero and the subtotal.',
   discard: 'Discard unsaved changes?',
+  discardChanges: 'Discard changes',
+  keepEditing: 'Keep editing',
+  discardDetail: ({ id }: { id: string }) => 'Your unsaved changes to ' + id + ' will be lost.',
   reasonRequired: 'Enter a reason to reject this bill.',
   errors: {
     NETWORK: 'Could not save. Please retry.',
@@ -110,6 +113,8 @@ export const en = {
   phoneMissing: 'Phone unavailable',
   previous: 'Previous visit',
   close: 'Close',
+  nextBill: 'Next bill',
+  previousBill: 'Previous bill',
   notes: 'AI notes',
   confidence: ({ value }: { value: string }) => value + ' confidence',
   rules: 'Applied rules',

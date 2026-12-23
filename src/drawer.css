@@ -1,46 +1,133 @@
-.veil { position: fixed; inset: 0; background: #211f1b48 }
-.drawer { display: flex; flex-direction: column; position: fixed; inset: 0 0 0 auto; width: min(100%, 520px); background: white; box-shadow: -6px 0 40px #1e191512 }
-.bar { padding: 14px 24px; border-bottom: 1px solid var(--line); gap: 10px }
-.bar button { margin-left: auto; background: transparent; width: 38px; padding: 0 }
-.body { padding: 24px; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere }
-h2 { font-size: 23px }
-.bar h2, h3 { font-size: 17px; letter-spacing: -.025em }
-h3 { display: flex; margin-bottom: 12px }
-h3 small { margin-left: auto }
-section + section { margin-top: 24px }
-section p { color: #57544f }
-.notes { padding: 16px; background: var(--paper); border-radius: 12px; border: 1px solid var(--line) }
-.notes p { margin-top: 8px; font-size: 13px }
-.rules { margin-top: 15px; padding-top: 12px; border-top: 2px dotted #dad7d1 }
-.rules h3 { font-size: 14px; margin: 0 }
-dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin-top: 16px; font-size: 13px }
-dt, th { color: var(--muted) }
-dd, th, td { text-align: right }
-dl strong { font-size: 17px; color: var(--ink) }
-table { width: 100%; font-size: 13px }
-th, td { font-weight: 400; border-bottom: 1px solid var(--line); padding: 9px 0 9px 8px }
-td:first-child, th:first-child { text-align: left; padding-left: 0; width: 43% }
-.body { flex: 1 }
-footer { padding: 16px 24px; border-top: 1px solid var(--line) }
-footer p { margin-bottom: 12px; font-size: 13px }
-.actions { display: flex; gap: 8px; justify-content: end }
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: #0b201c55;
+  backdrop-filter: blur(2px);
+}
+.drawer, .confirm {
+  position: fixed;
+  z-index: 4;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px #0e2d2414, 0 5px 16px #112a231a, 0 22px 56px #0d282121;
+}
+.drawer {
+  display: flex;
+  flex-direction: column;
+  inset: 12px 12px 12px auto;
+  width: min(96%, 548px);
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .veil[data-state=open] { animation: dim 180ms ease-out }
+  .veil[data-state=closed] { animation: dim 170ms ease-in reverse }
+  .veil.leaving[data-state=open] { animation: dim 170ms ease-in reverse forwards }
+  .confirm[data-state=closed] { animation: shrink 120ms ease-in forwards }
+  @keyframes dim { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes shrink { to { opacity: 0; transform: scale(.98) } }
+}
+.bar {
+  padding: 10px 16px 10px 24px;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+.bar h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: -.018em }
+.bar h2 svg { color: var(--muted) }
+.steps { display: flex; margin-left: auto; gap: 2px }
+.steps:not(:empty) { padding-right: 10px; border-right: 1px solid var(--line) }
+.bar button { padding: 0; min-width: 34px; min-height: 34px; box-shadow: none; color: #465b55 }
+.bar button:disabled { opacity: .35 }
+.body { padding: 24px; flex: 1; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere }
+.body h2 { font-size: 25px; line-height: 1.25 }
+.patientSummary > p { margin-top: 4px; color: var(--muted); font-size: 13px }
+.drawer dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin-top: 18px; font-size: 13px }
+.drawer dt, .drawer th { color: var(--muted) }
+.drawer dd, th, td { text-align: right }
+.drawer dd { font-weight: 480 }
+.drawer dl strong { font-size: 18px; color: var(--ink); letter-spacing: -.02em; font-weight: 610 }
+.body section + section { margin-top: 22px }
+.notes {
+  padding: 16px;
+  border-radius: 12px;
+  background: #f2f7f5;
+  box-shadow: inset 0 0 0 1px #184a390f;
+}
+.notes h3 { font-size: 14px; margin: 0; color: var(--deep) }
+.notes h3 svg { color: var(--teal) }
+.notes h3 small { margin-left: auto; font-weight: 500; color: #46675c }
+.notes p { font-size: 13px; line-height: 1.55; color: #354d46; margin-top: 8px }
+.warnings:not(:empty) { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 12px }
+.rules { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dce7e2 }
+.rules h3 { font-size: 12px; color: #587269; font-weight: 500; letter-spacing: 0 }
+.rules p { display: flex; align-items: baseline; gap: 8px; margin-top: 5px }
+.rules b { white-space: nowrap }
+.charges h3 { margin-bottom: 6px }
+.charges table { width: 100%; font-size: 13px }
+.charges th, .charges td { font-weight: 430; border-bottom: 1px solid var(--line); padding: 10px 0 10px 8px }
+.charges th { font-size: 12px }
+.charges td:last-child { font-weight: 540 }
+.charges :is(td,th):first-child { text-align: left; padding-left: 0; width: 42% }
+.charges dl { margin-top: 12px; gap: 6px 0 }
+.charges dl > :nth-last-child(-n+2) { padding-top: 10px; margin-top: 6px; border-top: 1px dashed #cbd7d1 }
+.drawer footer { padding: 16px 24px; border-top: 1px solid var(--line); background: #fbfcfb }
+.drawer footer p { margin-bottom: 12px; font-size: 13px }
+.actions { display: flex; gap: 10px; justify-content: end }
 .actions button:last-child { margin-left: auto }
+.drawer .actions button { min-height: 40px; padding-inline: 16px; font-size: 14px }
+.drawer .actions .primary { min-width: 128px }
+.drawer .actions .danger { background: transparent; box-shadow: none }
+@media (hover: hover) {
+  .drawer .actions .danger:enabled:hover { background: #ffece8 }
+}
 fieldset h2 { margin-bottom: 24px }
 fieldset label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; min-width: 0 }
-fieldset input, textarea { display: block; width: 100%; color: var(--ink); border: 1px solid #918d85; border-radius: 8px; padding: 10px; font-size: 16px }
+fieldset input, textarea {
+  display: block;
+  width: 100%;
+  color: var(--ink);
+  border: 1px solid #b4c1bc;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 15px;
+  box-shadow: inset 0 1px 2px #162b2208;
+}
 .editLine { display: grid; grid-template-columns: 1fr 65px 88px 42px; gap: 8px; align-items: end; margin-bottom: 16px }
-.editLine button { height: 46px; padding: 0 }
+.editLine button { height: 44px; padding: 0; box-shadow: none; color: var(--muted) }
 .discount { margin: 24px 0; grid-template-columns: 1fr 110px; align-items: center }
 fieldset .error { margin-top: 12px }
-@media (max-width: 500px) {
+.confirm {
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-height: 95dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+  width: min(92%, 400px);
+}
+.confirm p { margin-top: 8px; color: #495e57 }
+.confirm .actions { margin-top: 24px }
+.discardVeil { z-index: 5 }
+.discardPrompt { z-index: 6 }
+@media (max-width: 410px) {
+  .discardPrompt { padding: 18px }
+  .discardPrompt button { padding-inline: 9px }
+}
+@media (max-width: 600px) {
+  .drawer { inset: 0; width: 100%; border-radius: 0 }
+  .bar { padding: 8px 8px 8px 16px; gap: 7px }
+  .bar h2 svg { display: none }
+  .steps:not(:empty) { padding-right: 4px }
+  .bar button { min-height: 44px; min-width: 40px }
+  .body { padding: 20px 16px }
+  .notes { padding: 14px }
+  .drawer footer { padding: 12px 14px max(12px, env(safe-area-inset-bottom)) }
+  .drawer .actions button { min-height: 44px; padding-inline: 11px }
+  .drawer .actions .primary { min-width: 108px }
+  .charges table { font-size: 12px }
+  fieldset input, textarea { font-size: 16px }
   .editLine { grid-template-columns: 1fr 1fr 44px }
   .editLine label:first-child { grid-column: 1/-1 }
-  footer { padding: 12px }
-  .actions button { padding-inline: 10px }
 }
-.veil { z-index: 3 }
-.drawer, .confirm { z-index: 4 }
-.confirm { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: 95dvh; overflow: auto; overscroll-behavior: contain; background: white; border-radius: 16px; padding: 24px; width: min(92%, 400px) }
-.confirm p { margin-top: 8px }
-.confirm .actions { margin-top: 24px }
 
