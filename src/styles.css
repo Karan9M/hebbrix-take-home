@@ -126,7 +126,8 @@ td:first-child, th:first-child { text-align: left; padding-left: 0; width: 43% }
   .counts { gap: 8px; font-size: 12px; flex-wrap: wrap }
   .counts span + span { padding-left: 8px }
   .toolbar { margin-top: 16px; gap: 10px }
-  .filters { max-width: 100%; overflow-x: auto; white-space: nowrap }
+  .filters { max-width: 100%; flex-wrap: wrap; justify-content: start }
+  .filters button { flex-grow: 1 }
   .filters button, button, .search { min-height: 44px }
   .filters button { padding-inline: 11px }
   .labels { display: block; padding: 0 12px }
@@ -154,7 +155,6 @@ footer p { margin-bottom: 12px; font-size: 13px }
 .actions button:last-child { margin-left: auto }
 button.primary { background: var(--teal); color: white }
 .danger, .error, .feedback { color: #ab372a }
-.feedback:empty { display: none }
 button.destructive { background: #ae3020; color: white }
 @media (hover: hover) {
   button.primary:enabled:hover:not(.patient) { background: #07574e }
@@ -175,6 +175,14 @@ fieldset .error { margin-top: 12px }
 }
 .check { position: relative; display: inline-flex; align-items: center; gap: 8px; width: fit-content; cursor: pointer }
 .check { padding: 11px; margin: -11px }
+.record { scroll-margin-top: 100px }
+body:has(#mock-api-review) footer { padding-bottom: 72px }
+@media (max-width: 500px) {
+  .filters { display: grid; grid-template-columns: repeat(6, 1fr); width: 100% }
+  .filters button { grid-column: span 2; padding-inline: 3px }
+  .filters button:nth-child(n+4) { grid-column: span 3 }
+  .record { scroll-margin-top: 140px }
+}
 .check input { width: 16px; height: 16px; accent-color: var(--teal); cursor: pointer }
 .check span { display: none }
 .record .check, .feedback button { z-index: 1; position: relative }

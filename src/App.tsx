@@ -15,16 +15,29 @@ export function App() {
     <MotionConfig reducedMotion="user" transition={{ duration: 0.16, ease: 'easeOut' }}>
       <header>
         <div className="shell flex items-center gap-3">
-          <div className="brand"><PikaIcon icon={MedicalCrossSolidIcon} size={29} />{en.brand}</div>
+          <div className="brand">
+            <PikaIcon icon={MedicalCrossSolidIcon} size={29} />
+            {en.brand}
+          </div>
           <span className="clinic">{bills.data?.[0]?.clinic}</span>
-          <span className="date"><PikaIcon icon={CalendarIcon} size={17} />{date()}</span>
+          <span className="date">
+            <PikaIcon icon={CalendarIcon} size={17} />
+            {date()}
+          </span>
         </div>
       </header>
       <main className="shell">
-        {bills.data?.length ? <Queue bills={bills.data} saves={saves} /> : (
+        {bills.data?.length ? (
+          <Queue bills={bills.data} saves={saves} />
+        ) : (
           <>
             <h1>{en.today}</h1>
-            {bills.isPending && <div role="status" className="state"><progress />{en.loading}</div>}
+            {bills.isPending && (
+              <div role="status" className="state">
+                <progress />
+                {en.loading}
+              </div>
+            )}
             {bills.isError && (
               <div role="alert" className="state">
                 {en.error}

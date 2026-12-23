@@ -23,7 +23,7 @@ export function BulkApproval({ selected, saves, clear }: Props) {
     else if (state.pending) busy++
     else if (state.retryable && state.kind === 'bulk') retry.push(bill.id)
   }
-  const batch = selected.filter(bill => fresh.includes(bill.id))
+  const batch = selected.filter((bill) => fresh.includes(bill.id))
   const total = money.format(batch.reduce((sum, bill) => sum + bill.total, 0))
   const risk = batch.filter(risky).length
 
@@ -43,16 +43,21 @@ export function BulkApproval({ selected, saves, clear }: Props) {
           <Dialog.Portal>
             <Dialog.Overlay className="veil" />
             <Dialog.Content asChild>
-              <motion.div className="confirm" initial={{ scale: .98 }} animate={{ scale: 1 }}>
+              <motion.div className="confirm" initial={{ scale: 0.98 }} animate={{ scale: 1 }}>
                 <Dialog.Title>{en.approveCount({ count: batch.length })}</Dialog.Title>
                 <Dialog.Description>{en.confirmTotal({ total })}</Dialog.Description>
                 {risk > 0 && <p className="warning">{en.riskCount({ count: risk })}</p>}
                 <div className="actions">
                   <Dialog.Close>{en.cancel}</Dialog.Close>
-                  <button className="primary" onClick={() => {
-                    setConfirm(false)
-                    void saves.save(fresh, { kind: 'bulk' })
-                  }}>{en.confirmApproval}</button>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      setConfirm(false)
+                      void saves.save(fresh, { kind: 'bulk' })
+                    }}
+                  >
+                    {en.confirmApproval}
+                  </button>
                 </div>
               </motion.div>
             </Dialog.Content>

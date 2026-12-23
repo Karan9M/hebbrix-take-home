@@ -13,9 +13,10 @@ import { draftOf, validate } from './draft'
 import type { BillSaves } from './useBillSaves'
 
 export function Flags({ bill }: { bill: Bill }) {
-  return bill.ai.riskFlags.map(flag => (
+  return bill.ai.riskFlags.map((flag) => (
     <span key={flag} className="flag">
-      <PikaIcon icon={AlertTriangleIcon} size={15} />{en.flags[flag]}
+      <PikaIcon icon={AlertTriangleIcon} size={15} />
+      {en.flags[flag]}
     </span>
   ))
 }
@@ -26,18 +27,27 @@ function AppliedRules({ ids }: { ids: string[] }) {
     <div className="rules">
       <h3>{en.rules}</h3>
       {rules.isPending && <p role="status">{en.rulesLoading}</p>}
-      {rules.isError && <p role="alert">{en.rulesError}
-        <button disabled={rules.isFetching} onClick={() => void rules.refetch()}>{en.retry}</button>
-      </p>}
-      {ids.map(id => <p key={id}><b>{id}</b> {rules.data && (rules.data.find(rule => rule.id === id)?.text ?? en.removed)}</p>)}
+      {rules.isError && (
+        <p role="alert">
+          {en.rulesError}
+          <button disabled={rules.isFetching} onClick={() => void rules.refetch()}>
+            {en.retry}
+          </button>
+        </p>
+      )}
+      {ids.map((id) => (
+        <p key={id}>
+          <b>{id}</b> {rules.data && (rules.data.find((rule) => rule.id === id)?.text ?? en.removed)}
+        </p>
+      ))}
     </div>
   )
 }
 
-type Props = { bill: Bill; close: () => void; saves: BillSaves }
+type Props = { bill: Bill; close: () => void; saves: BillSaves; restoreFocus: () => void }
 
-export function Details({ bill, close, saves }: Props) {
-  const { patient, ai } = bill
+export function Details({ bill, close, saves, restoreFocus }: Props) {
+  const { patient } = bill
   const [mode, setMode] = useState<'view' | 'reject' | 'edit'>('view')
   const [draft, setDraft] = useState(() => draftOf(bill))
   const [reason, setReason] = useState('')
@@ -64,9 +74,10 @@ export function Details({ bill, close, saves }: Props) {
   async function submit() {
     if (invalid || busy || mode === 'view') return
     const { discount, lines } = validate(draft)
-    const success = await saves.save([bill.id], mode === 'edit'
-      ? { kind: 'edit', discount, lines }
-      : { kind: 'reject', reason: reason.trim() })
+    const success = await saves.save(
+      [bill.id],
+      mode === 'edit' ? { kind: 'edit', discount, lines } : { kind: 'reject', reason: reason.trim() },
+    )
     if (success) {
       setMode('view')
       setSaved(mode === 'edit')
@@ -81,90 +92,112 @@ export function Details({ bill, close, saves }: Props) {
   }
 
   return (
-    <Dialog.Root open onOpenChange={open => { if (!open) cancel(true) }}>
+    <Dialog.Root
+      open
+      onOpenChange={(open) => {
+        if (!open) cancel(true)
+      }}
+    >
       <Dialog.Portal>
         <Dialog.Overlay className="veil" />
-        <Dialog.Content asChild aria-describedby={undefined}>
+        <Dialog.Content
+          asChild
+          aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            restoreFocus()
+          }}
+        >
           <motion.article className="drawer" initial={{ x: 32 }} animate={{ x: 0 }}>
             <div className="bar">
               <Dialog.Title>{en.detail({ id: bill.id })}</Dialog.Title>
-              <span role="status" className={bill.status}>{en[bill.status]}</span>
-              <Dialog.Close disabled={busy && mode !== 'view'} aria-label={en.close}><PikaIcon icon={MultipleCrossCancelIcon} size={20}/></Dialog.Close>
+              <span role="status" className={bill.status}>
+                {en[bill.status]}
+              </span>
+              <Dialog.Close disabled={busy && mode !== 'view'} aria-label={en.close}>
+                <PikaIcon icon={MultipleCrossCancelIcon} size={20} />
+              </Dialog.Close>
             </div>
             <div className="body" key={mode}>
               {editable && mode !== 'view' ? (
                 <fieldset disabled={busy}>
                   <h2>{patient.name}</h2>
                   {mode === 'edit' ? (
-                    <Editor draft={draft} update={next => { saves.clear(bill.id); setDraft(next) }} />
+                    <Editor
+                      draft={draft}
+                      update={(next) => {
+                        saves.clear(bill.id)
+                        setDraft(next)
+                      }}
+                    />
                   ) : (
-                    <label>{en.reason}
-                      <textarea autoFocus rows={5} required value={reason}
-                        onChange={event => { saves.clear(bill.id); setReason(event.target.value) }} />
+                    <label>
+                      {en.reason}
+                      <textarea
+                        autoFocus
+                        rows={5}
+                        required
+                        value={reason}
+                        onChange={(event) => {
+                          saves.clear(bill.id)
+                          setReason(event.target.value)
+                        }}
+                      />
                       {invalid && <span>{en.reasonRequired}</span>}
                     </label>
                   )}
                 </fieldset>
-              ) : <>
-              <section>
-                <h2>{patient.name}</h2>
-                <p>{en.age({ age: patient.age })} · {patient.phone ?? en.phoneMissing}</p>
-                <dl>
-                  <dt>{en.doctor}</dt><dd>{bill.doctor}</dd>
-                  <dt>{en.visit}</dt><dd>{date(bill.visitDate)} · {en[bill.visitType]}</dd>
-                  {bill.previousVisitDate && <><dt>{en.previous}</dt><dd>{date(bill.previousVisitDate)}</dd></>}
-                  <dt>{en.payment}</dt><dd>{en[bill.paymentMode]}</dd>
-                </dl>
-              </section>
-              {bill.rejectReason && <section><h3>{en.reason}</h3>{bill.rejectReason}</section>}
-              <section className="notes">
-                <h3><PikaIcon icon={SparkleAi01Icon} size={18} />{en.notes}
-                  <small>{en.confidence({ value: percent.format(ai.confidence) })}</small>
-                </h3>
-                <div className="flex flex-wrap gap-1"><Flags bill={bill} /></div>
-                <p>{ai.summary}</p>
-                {!!ai.appliedRuleIds.length && <AppliedRules ids={ai.appliedRuleIds} />}
-              </section>
-              <section>
-                <h3>{en.items}</h3>
-                <table>
-                  <thead><tr><th>{en.description}</th><th>{en.quantity}</th><th>{en.price}</th><th>{en.amount}</th></tr></thead>
-                  <tbody>{bill.lines.map(line => (
-                    <tr key={line.id}><td>{line.description}</td><td>{line.quantity}</td>
-                      <td>{money.format(line.unitPrice)}</td><td>{money.format(line.quantity * line.unitPrice)}</td></tr>
-                  ))}</tbody>
-                </table>
-                <dl>
-                  <dt>{en.subtotal}</dt><dd>{money.format(subtotal(bill.lines))}</dd>
-                  <dt>{en.discount}</dt><dd>−{money.format(bill.discount)}</dd>
-                  <dt><strong>{en.total}</strong></dt><dd><strong>{money.format(bill.total)}</strong></dd>
-                </dl>
-              </section>
-              </>}
+              ) : (
+                <BillSummary bill={bill} />
+              )}
             </div>
-            {editable && <footer>
-              {failure && <p className="error" role="alert">{failure.message}</p>}
-              {saved && !state && <p role="status">{en.saved}</p>}
-              <div className="actions">
-                {mode === 'view' ? <>
-                  <button disabled={busy} onClick={() => start('edit')}>
-                    <PikaIcon icon={PencilEditIcon} size={16} />{en.edit}
-                  </button>
-                  <button className="danger" disabled={busy} onClick={() => start('reject')}>{en.reject}</button>
-                  <button className="primary" disabled={busy || failure?.retryable === false}
-                    onClick={() => void saves.save([bill.id], { kind: 'approve' })}>
-                    <PikaIcon icon={CheckTickCircleIcon} size={17} />
-                    {busy ? en.saving : failure ? en.retry : en.approve}
-                  </button>
-                </> : <>
-                  <button disabled={busy} onClick={() => cancel(false)}>{en.cancel}</button>
-                  <button className={mode === 'edit' ? 'primary' : 'destructive'}
-                    disabled={busy || invalid || failure?.retryable === false} onClick={() => void submit()}>
-                    {busy ? en.saving : failure ? en.retry : mode === 'edit' ? en.save : en.confirmReject}
-                  </button>
-                </>}
-              </div>
-            </footer>}
+            {editable && (
+              <footer>
+                <span className="sr-only" role="status">
+                  {busy && en.saving}
+                </span>
+                {failure && (
+                  <p className="error" role="alert">
+                    {failure.message}
+                  </p>
+                )}
+                {saved && !state && <p role="status">{en.saved}</p>}
+                <div className="actions">
+                  {mode === 'view' ? (
+                    <>
+                      <button disabled={busy} onClick={() => start('edit')}>
+                        <PikaIcon icon={PencilEditIcon} size={16} />
+                        {en.edit}
+                      </button>
+                      <button className="danger" disabled={busy} onClick={() => start('reject')}>
+                        {en.reject}
+                      </button>
+                      <button
+                        className="primary"
+                        disabled={busy || failure?.retryable === false}
+                        onClick={() => void saves.save([bill.id], { kind: 'approve' })}
+                      >
+                        <PikaIcon icon={CheckTickCircleIcon} size={17} />
+                        {busy ? en.saving : failure ? en.retry : en.approve}
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button disabled={busy} onClick={() => cancel(false)}>
+                        {en.cancel}
+                      </button>
+                      <button
+                        className={mode === 'edit' ? 'primary' : 'destructive'}
+                        disabled={busy || invalid || failure?.retryable === false}
+                        onClick={() => void submit()}
+                      >
+                        {busy ? en.saving : failure ? en.retry : mode === 'edit' ? en.save : en.confirmReject}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </footer>
+            )}
           </motion.article>
         </Dialog.Content>
       </Dialog.Portal>
@@ -172,3 +205,85 @@ export function Details({ bill, close, saves }: Props) {
   )
 }
 
+function BillSummary({ bill }: { bill: Bill }) {
+  const { patient, ai } = bill
+  return (
+    <>
+      <section>
+        <h2>{patient.name}</h2>
+        <p>
+          {en.age({ age: patient.age })} · {patient.phone ?? en.phoneMissing}
+        </p>
+        <dl>
+          <dt>{en.doctor}</dt>
+          <dd>{bill.doctor}</dd>
+          <dt>{en.visit}</dt>
+          <dd>
+            {date(bill.visitDate)} · {en[bill.visitType]}
+          </dd>
+          {bill.previousVisitDate && (
+            <>
+              <dt>{en.previous}</dt>
+              <dd>{date(bill.previousVisitDate)}</dd>
+            </>
+          )}
+          <dt>{en.payment}</dt>
+          <dd>{en[bill.paymentMode]}</dd>
+        </dl>
+      </section>
+      {bill.rejectReason && (
+        <section>
+          <h3>{en.reason}</h3>
+          {bill.rejectReason}
+        </section>
+      )}
+      <section className="notes">
+        <h3>
+          <PikaIcon icon={SparkleAi01Icon} size={18} />
+          {en.notes}
+          <small>{en.confidence({ value: percent.format(ai.confidence) })}</small>
+        </h3>
+        <div className="flex flex-wrap gap-1">
+          <Flags bill={bill} />
+        </div>
+        <p>{ai.summary}</p>
+        {!!ai.appliedRuleIds.length && <AppliedRules ids={ai.appliedRuleIds} />}
+      </section>
+      <section>
+        <h3>{en.items}</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>{en.description}</th>
+              <th>{en.quantity}</th>
+              <th>{en.price}</th>
+              <th>{en.amount}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bill.lines.map((line) => (
+              <tr key={line.id}>
+                <td>{line.description}</td>
+                <td>{line.quantity}</td>
+                <td>{money.format(line.unitPrice)}</td>
+                <td>{money.format(line.quantity * line.unitPrice)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <dl>
+          <dt>{en.subtotal}</dt>
+          <dd>{money.format(subtotal(bill.lines))}</dd>
+          <dt>{en.discount}</dt>
+          <dd>−{money.format(bill.discount)}</dd>
+          <dt>
+            <strong>{en.total}</strong>
+          </dt>
+          <dd>
+            <strong>{money.format(bill.total)}</strong>
+          </dd>
+        </dl>
+      </section>
+    </>
+  )
+}
