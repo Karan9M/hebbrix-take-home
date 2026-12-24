@@ -1,14 +1,14 @@
 import type { Bill, BillLine } from '../mock-api'
-import type { Filter } from './en'
+import { locale, type Filter } from './en'
 
 export const billsKey = ['bills'] as const
-export const money = new Intl.NumberFormat('en-IN', {
+export const money = new Intl.NumberFormat(locale, {
   style: 'currency',
   currency: 'INR',
   maximumFractionDigits: 0,
 })
-export const percent = new Intl.NumberFormat('en-IN', { style: 'percent' })
-const calendar = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' })
+export const percent = new Intl.NumberFormat(locale, { style: 'percent' })
+const calendar = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
 
 export function date(value?: string) {
   return calendar.format(value ? new Date(value + 'T00:00:00') : new Date())

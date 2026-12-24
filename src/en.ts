@@ -1,5 +1,7 @@
 import type { BillStatus, RiskFlag } from '../mock-api'
 
+export const locale = 'en-IN'
+
 export const en = {
   selectAll: 'Select all eligible bills',
   clear: 'Clear',

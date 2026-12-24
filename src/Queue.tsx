@@ -14,14 +14,14 @@ import { PikaIcon } from '@pikaicons/react'
 import { motion } from 'motion/react'
 import type { Bill } from '../mock-api'
 import { filterBills, money, risky } from './bills'
-import { en, type Filter } from './en'
+import { en, locale, type Filter } from './en'
 import { Details, Flags } from './Details'
 import type { BillSaves } from './useBillSaves'
 import { BulkApproval } from './BulkApproval'
 
 const paymentIcons = { card: CreditCardIcon, upi: QrIcon, cash: WalletIcon }
 const filters: Filter[] = ['pending', 'risk', 'approved', 'rejected', 'all']
-const day = new Intl.DateTimeFormat('en-IN', {
+const day = new Intl.DateTimeFormat(locale, {
   weekday: 'short',
   day: 'numeric',
   month: 'short',

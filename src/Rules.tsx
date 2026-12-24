@@ -103,7 +103,7 @@ function RuleCard({ rule, saves }: { rule: LearnedRule; saves: RuleSaves }) {
             <span>{rule.id}</span>
             <span className="confidence">
               <span className="meter" aria-hidden="true">
-                <span style={{ width: percent.format(rule.confidence) }} />
+                <span style={{ width: `${rule.confidence * 100}%` }} />
               </span>
               {en.confidence({ value: percent.format(rule.confidence) })}
             </span>
