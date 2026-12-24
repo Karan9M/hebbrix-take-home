@@ -20,7 +20,8 @@ import type { Bill } from '../mock-api'
 import { rulesQuery } from './queryClient'
 import { date, money, percent, subtotal } from './bills'
 import { en } from './en'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useToasts } from './Toasts'
 import { focusIfLost } from './focus'
 import { Editor } from './Editor'
 import { Skeleton } from './Skeleton'
@@ -80,6 +81,7 @@ type Props = {
 
 export function Details({ bill, approve, visible, navigate, close, saves, restoreFocus }: Props) {
   const { patient } = bill
+  const notices = useToasts()
   const [closing, setClosing] = useState(false)
   const [discardTarget, setDiscardTarget] = useState<'close' | 'view' | null>(null)
   const returnFocus = useRef<HTMLElement | null>(null)
@@ -97,6 +99,10 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
   const editable = bill.status === 'pending'
   const validation = validate(draft)
   const invalid = mode === 'edit' ? !!validation.error : !reason.trim()
+
+  useLayoutEffect(() => {
+    if (saved) focusIfLost(editButton.current)
+  }, [saved])
 
   function cancel(target: 'close' | 'view') {
     if (mode === 'view') {
@@ -122,6 +128,7 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
   }
 
   function move(offset: number) {
+    notices.clear([bill.id])
     setSaved(false)
     setReason('')
     navigate(order[position + offset])
@@ -182,7 +189,7 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
                 <PikaIcon icon={MedicalFileIcon} size={18} />
                 {en.detail({ id: bill.id })}
               </Dialog.Title>
-              <span role="status" className={bill.status}>
+              <span className={bill.status}>
                 {en[bill.status]}
               </span>
               <div className="steps">
@@ -211,6 +218,8 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
                 <PikaIcon icon={MultipleCrossCancelIcon} size={20} />
               </Dialog.Close>
             </div>
+            {/* Keep notifications inside Radix's focus and accessibility boundary. */}
+            <div ref={closing ? undefined : notices.mount} />
             <div className="body" key={bill.id + mode}>
               {editable && mode !== 'view' ? (
                 <fieldset disabled={busy}>
@@ -258,11 +267,6 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
                 {mode === 'edit' && validation.error && (
                   <p className="error" role="alert">
                     {validation.error}
-                  </p>
-                )}
-                {saved && !state && (
-                  <p role="status" ref={focusIfLost} tabIndex={-1}>
-                    {en.saved}
                   </p>
                 )}
                 <div className="actions">

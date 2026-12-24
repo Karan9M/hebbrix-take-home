@@ -12,6 +12,7 @@ import {
 } from '../mock-api'
 import { billsKey } from './bills'
 import { en } from './en'
+import { useToasts } from './Toasts'
 
 type Change =
   | { kind: 'approve' }
@@ -37,10 +38,12 @@ function saveOne(id: string, change: Exclude<Change, { kind: 'bulk' }>) {
 }
 
 export function useBillSaves(guard: SaveGuard) {
+  const notices = useToasts()
   const client = useQueryClient()
   const [states, setStates] = useState<Saves>({})
 
   function clear(id: string) {
+    notices.clear([id])
     setStates((old) => (old[id]?.pending ? old : { ...old, [id]: undefined }))
   }
 
@@ -56,6 +59,7 @@ export function useBillSaves(guard: SaveGuard) {
 
     const release = guard.acquire('bill', unique)
     if (!release) return false
+    notices.clear(unique)
     const saving: Saves = {}
     for (const id of unique) {
       saving[id] = { kind: change.kind, pending: true }
@@ -98,6 +102,16 @@ export function useBillSaves(guard: SaveGuard) {
       setStates((old) => ({ ...old, ...finished }))
       release()
       if (reconcile) void client.invalidateQueries({ queryKey: billsKey })
+    }
+    const id = unique[0]
+    if (change.kind === 'bulk') {
+      const failed = unique.length - results.size
+      const retry = states[id]?.kind === 'bulk'
+      notices.show(unique, en.bulkResult({ approved: results.size, failed, retry }), failed > 0)
+    } else if (!results.size) {
+      notices.show(unique, en.saveFailed[change.kind]({ id }), true)
+    } else {
+      notices.show(unique, change.kind === 'edit' ? en.saved : en.billSaved[change.kind]({ id }))
     }
     return results.size === unique.length
   }

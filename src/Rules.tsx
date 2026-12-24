@@ -33,9 +33,6 @@ function RuleList({ filter, setFilter, saves }: ListProps) {
 
   return (
     <>
-      <div role="status" className="sr-only">
-        {saves.announcement}
-      </div>
       <div className="heading">
         <h1>{en.learned}</h1>
         {rules.data && (

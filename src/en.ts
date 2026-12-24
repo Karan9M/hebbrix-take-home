@@ -21,7 +21,23 @@ export const en = {
   cancel: 'Cancel',
   confirmReject: 'Reject bill',
   saving: 'Saving…',
-  saved: 'Changes saved. Approval is still required.',
+  saved: 'Changes saved. Approval still required.',
+  dismissNotice: 'Dismiss notification',
+  billSaved: {
+    approve: ({ id }: { id: string }) => `Bill ${id} approved.`,
+    reject: ({ id }: { id: string }) => `Bill ${id} rejected.`,
+  },
+  saveFailed: {
+    approve: ({ id }: { id: string }) => `Couldn’t approve bill ${id}.`,
+    reject: ({ id }: { id: string }) => `Couldn’t reject bill ${id}.`,
+    edit: ({ id }: { id: string }) => `Couldn’t save changes to ${id}.`,
+    confirm: ({ id }: { id: string }) => `Couldn’t confirm rule ${id}.`,
+    remove: ({ id }: { id: string }) => `Couldn’t remove rule ${id}.`,
+  },
+  bulkResult: ({ approved, failed, retry }: { approved: number; failed: number; retry: boolean }) =>
+    retry
+      ? `Retry · ${approved}\u00a0approved, ${failed}\u00a0failed.`
+      : `Bulk approval · ${approved}\u00a0approved, ${failed}\u00a0failed.`,
   addLine: 'Add line',
   lineNumber: ({ number }: { number: number }) => 'Line ' + number,
   lineTotal: ({ amount }: { amount: string }) => 'Line total ' + amount,

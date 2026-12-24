@@ -19,6 +19,7 @@ import { Skeleton } from './Skeleton'
 import { createSaveGuard } from './saveGuard'
 import { useRuleSaves } from './useRuleSaves'
 import { ThemeToggle } from './ThemeToggle'
+import { ToastProvider } from './Toasts'
 
 const screens = [
   { key: 'today', icon: MedicalFileIcon },
@@ -35,6 +36,14 @@ function currentScreen() {
 }
 
 export function App() {
+  return (
+    <ToastProvider>
+      <Workspace />
+    </ToastProvider>
+  )
+}
+
+function Workspace() {
   const screen = useSyncExternalStore(subscribeToScreen, currentScreen)
   const [guard] = useState(createSaveGuard)
   const saves = useBillSaves(guard)

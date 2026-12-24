@@ -27,10 +27,12 @@ test('rapid approval locks all actions even after reopening', async ({ page }) =
   await open(page, 'B-1003', 'slow,review')
   await clickTwice(page, 'Approve')
   await expect(button(page, 'Edit')).toBeDisabled()
+  await expect(page.locator('.toast')).toHaveCount(0)
   await button(page, 'Close').click()
   await page.getByText('B-1003', { exact: true }).click()
   await expect(button(page, 'Reject')).toBeDisabled()
-  await expect(page.getByRole('dialog').getByText('Approved')).toBeVisible({ timeout: 6500 })
+  await expect(page.getByRole('dialog').getByText('Approved', { exact: true })).toBeVisible({ timeout: 6500 })
+  await expect(page.locator('.toast')).toHaveText(['Bill B-1003 approved.'])
   await counts(page, 1, 0)
 })
 
@@ -39,9 +41,11 @@ test('retries repeated failures explicitly', async ({ page }) => {
   await button(page, 'Approve').click()
   for (let failed = 1; failed <= 3; failed++) {
     await counts(page, failed, failed)
+    await expect(page.locator('.toast')).toHaveText(['Couldn’t approve bill B-1017.'])
     await clickTwice(page, 'Retry')
   }
-  await expect(page.getByRole('dialog').getByText('Approved')).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('Approved', { exact: true })).toBeVisible()
+  await expect(page.locator('.toast')).toHaveText(['Bill B-1017 approved.'])
   await counts(page, 4, 3)
 })
 
@@ -55,7 +59,7 @@ test('drawer steps through the opened queue and returns focus to the current bil
   await expect(button(page, 'Next bill')).toHaveCount(0)
   await button(page, 'Cancel').click()
   await button(page, 'Approve').click()
-  await expect(dialog.getByText('Approved')).toBeVisible()
+  await expect(dialog.getByText('Approved', { exact: true })).toBeVisible()
   await button(page, 'Next bill').click()
   await expect(dialog).toContainText('Bhavesh Chokshi')
   await page.keyboard.press('Escape')
@@ -75,8 +79,17 @@ test('reject requires a reason and preserves it after failure', async ({ page })
   await expect(button(page, 'Retry')).toBeVisible()
   await expect(button(page, 'Retry')).toBeFocused()
   await expect(reason).toHaveValue('Wrong injection')
+  await expect(page.locator('.toast')).toHaveText(['Couldn’t reject bill B-1009.'])
+  await expectClearOfControls(page)
+  await button(page, 'Dismiss notification').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.toast')).toHaveCount(0)
+  await expect(button(page, 'Retry')).toBeFocused()
+  await expect(reason).toHaveValue('Wrong injection')
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Could not save')
   await button(page, 'Retry').click()
   await expect(page.getByText('Wrong injection')).toBeVisible()
+  await expect(page.locator('.toast')).toHaveText(['Bill B-1009 rejected.'])
   await counts(page, 2, 1)
 })
 
@@ -122,9 +135,12 @@ test('validates edits, retains the draft and saves without approval', async ({ p
   await button(page, 'Save changes').click()
   await expect(button(page, 'Retry')).toBeVisible()
   await expect(page.getByLabel('Qty').last()).toHaveValue('3')
+  await expect(page.locator('.toast')).toHaveText(['Couldn’t save changes to B-1013.'])
   await button(page, 'Retry').click()
   await expect(button(page, 'Approve')).toBeEnabled()
-  await expect(page.getByText('Changes saved. Approval is still required.')).toBeFocused()
+  await expect(page.locator('.toast')).toHaveText(['Changes saved. Approval still required.'])
+  await expect(button(page, 'Edit')).toBeFocused()
+  await expectClearOfControls(page)
   await expect(page.getByRole('dialog').getByText('₹700')).toBeVisible()
   await counts(page, 2, 1)
 })
@@ -154,17 +170,63 @@ test('bulk review shows the exact warnings for each patient and none for safe bi
   await counts(page, 0, 0)
 })
 
-test('double-clicking bulk confirm never opens the bill underneath', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/?mock=review')
-  await page.getByLabel('Select B-1004').check()
-  await page.getByLabel('Select B-1006').check()
-  await button(page, 'Approve 2 bills').click()
-  await button(page, 'Confirm approval').dblclick({ delay: 65 })
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(button(page, 'Retry failed (1)')).toBeVisible()
-  await counts(page, 2, 1)
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+async function expectClearOfControls(page: Page) {
+  const overlaps = await page.locator('.toast').evaluate((toast) => {
+    const box = toast.getBoundingClientRect()
+    const controls = document.querySelectorAll('.selection, footer, .bar, #mock-api-review, :focus-visible')
+    return Array.from(controls)
+      .filter((control) => {
+        const rect = control.getBoundingClientRect()
+        return (
+          rect.left < box.right && rect.right > box.left && rect.top < box.bottom && rect.bottom > box.top
+        )
+      })
+      .map((control) => control.outerHTML)
+  })
+  expect(overlaps).toEqual([])
+}
+
+for (const width of [1440, 320]) {
+  test(`double-clicking bulk confirm keeps the drawer closed and reports one result per batch at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 600 : 900 })
+    await page.goto('/?mock=review')
+    const toast = page.locator('.toast')
+    await page.getByLabel('Select B-1004').check()
+    await page.getByLabel('Select B-1006').check()
+    await button(page, 'Approve 2 bills').click()
+    await button(page, 'Confirm approval').dblclick({ delay: 65 })
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(button(page, 'Retry failed (1)')).toBeVisible()
+    await counts(page, 2, 1)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(toast).toHaveText(['Bulk approval · 1 approved, 1 failed.'])
+    await expectClearOfControls(page)
+    await clickTwice(page, 'Retry failed (1)')
+    await expect(toast).toHaveCount(0)
+    await expect(toast).toHaveText(['Retry · 1 approved, 0 failed.'])
+    await counts(page, 3, 1)
+    await button(page, 'Dismiss notification').click()
+    await expect(toast).toHaveCount(0)
+  })
+}
+
+test('mobile drawer reports only completed saves with reduced motion and automatic dismissal', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await open(page, 'B-1003')
+  const toast = page.locator('.toast')
+  await clickTwice(page, 'Approve')
+  await expect(toast).toHaveCount(0)
+  await expect(toast).toHaveText(['Bill B-1003 approved.'])
+  await expect(page.locator('.drawer [aria-live="polite"] .toast')).toBeVisible()
+  await expect(toast).toHaveCSS('animation-name', 'none')
+  await expectClearOfControls(page)
+  await expect(toast).toHaveCount(0, { timeout: 6000 })
+  await counts(page, 1, 0)
 })
 
 test('bulk cancellation, partial success and retry only the failed bill', async ({ page }) => {
@@ -177,6 +239,7 @@ test('bulk cancellation, partial success and retry only the failed bill', async 
   await expect(dialog).toContainText('1 bill needs review')
   await button(page, 'Cancel').click()
   await counts(page, 0, 0)
+  await expect(page.locator('.toast')).toHaveCount(0)
   await button(page, 'Approve 2 bills').click()
   await button(page, 'Confirm approval').click()
   await expect(page.getByLabel('Select B-1006')).toBeDisabled()
@@ -261,7 +324,7 @@ test('edits can be discarded, and approved risk evidence survives until reload',
   await counts(page, 0, 0)
   await button(page, 'Approve').click()
   const drawer = page.getByRole('dialog')
-  await expect(drawer.getByText('Approved')).toBeVisible()
+  await expect(drawer.getByText('Approved', { exact: true })).toBeVisible()
   await expect(drawer.getByText('Possible duplicate')).toBeVisible()
   await expect(button(page, 'Edit')).toHaveCount(0)
   await page.reload()

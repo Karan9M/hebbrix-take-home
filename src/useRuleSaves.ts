@@ -4,6 +4,7 @@ import { confirmRule, removeRule, MockApiError } from '../mock-api'
 import { en } from './en'
 import { rulesQuery } from './queryClient'
 import type { SaveGuard } from './saveGuard'
+import { useToasts } from './Toasts'
 
 type Action = 'confirm' | 'remove'
 type RuleSave = { action: Action } & (
@@ -14,7 +15,7 @@ type RuleSave = { action: Action } & (
 export function useRuleSaves(guard: SaveGuard) {
   const client = useQueryClient()
   const [states, setStates] = useState<Record<string, RuleSave | undefined>>({})
-  const [announcement, setAnnouncement] = useState('')
+  const notices = useToasts()
   const { queryKey } = rulesQuery
 
   async function save(id: string, action: Action) {
@@ -24,7 +25,7 @@ export function useRuleSaves(guard: SaveGuard) {
     if (!release) return
 
     setStates((old) => ({ ...old, [id]: { action, pending: true } }))
-    setAnnouncement('')
+    notices.clear([id])
     try {
       const updated = action === 'confirm' ? await confirmRule(id) : await removeRule(id)
       await client.cancelQueries({ queryKey })
@@ -34,7 +35,7 @@ export function useRuleSaves(guard: SaveGuard) {
           : old?.filter((item) => item.id !== id),
       )
       setStates((old) => ({ ...old, [id]: undefined }))
-      setAnnouncement(action === 'confirm' ? en.ruleConfirmed({ id }) : en.ruleRemoved({ id }))
+      notices.show([id], action === 'confirm' ? en.ruleConfirmed({ id }) : en.ruleRemoved({ id }))
     } catch (error) {
       const known = error instanceof MockApiError
       const failure: RuleSave = {
@@ -44,13 +45,14 @@ export function useRuleSaves(guard: SaveGuard) {
         message: known ? en.ruleErrors[error.code] : en.ruleUnknown,
       }
       setStates((old) => ({ ...old, [id]: failure }))
+      notices.show([id], en.saveFailed[action]({ id }), true)
       if (!failure.retryable) void client.invalidateQueries({ queryKey })
     } finally {
       release()
     }
   }
 
-  return { states, save, announcement }
+  return { states, save }
 }
 
 export type RuleSaves = ReturnType<typeof useRuleSaves>
