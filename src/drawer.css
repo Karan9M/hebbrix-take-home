@@ -87,7 +87,7 @@ fieldset input, textarea {
   width: 100%;
   background: var(--field);
   color: var(--ink);
-  border: 1px solid light-dark(#b4c1bc, #637b75);
+  border: 1px solid var(--control-edge);
   border-radius: 8px;
   padding: 10px;
   font-size: 15px;

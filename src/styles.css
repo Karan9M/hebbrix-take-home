@@ -7,6 +7,7 @@
   color-scheme: light dark;
   --surface: light-dark(white, #182320);
   --field: light-dark(white, #111b18);
+  --control-edge: light-dark(#788c83, #768e87);
   --button: light-dark(white, #22312d);
   --button-edge: light-dark(#1a3a3024, #52635f);
   --on-accent: light-dark(white, #0b3229);
@@ -107,7 +108,7 @@ small { display: block; font-weight: 420; font-size: 12px; letter-spacing: 0 }
 .highlight { background: var(--teal) }
 .filters button span.relative { transition: transform .14s var(--ease) }
 .filters button:active span.relative { transform: scale(.96) }
-.search { color: var(--muted); border: 1px solid light-dark(#d7dfdb, #495d57); border-radius: 8px; padding: 0 10px; height: 34px; font-size: 13px; box-shadow: 0 1px 2px #172c2106 }
+.search { color: var(--muted); border: 1px solid var(--control-edge); border-radius: 8px; padding: 0 10px; height: 34px; font-size: 13px; box-shadow: 0 1px 2px #172c2106 }
 .search input { width: 200px; outline: none; color: var(--ink) }
 .search input::placeholder { color: var(--muted) }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 0 0 14px 14px; box-shadow: 0 2px 4px #15271d04 }
@@ -136,9 +137,10 @@ small { display: block; font-weight: 420; font-size: 12px; letter-spacing: 0 }
 .status .pending::before, .bar .pending::before { background: transparent; border: 1.5px solid #92a19b }
 .state { display: grid; justify-items: center; gap: 14px; color: var(--muted); padding: 64px 12px }
 .check { position: relative; display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 12px; margin: -12px; cursor: pointer }
-.check input { appearance: none; width: 16px; height: 16px; background: var(--surface); border: 1px solid light-dark(#a1aea8, #768e87); border-radius: 4px; cursor: pointer; display: grid; place-items: center; transition: background-color 130ms ease, border-color 130ms ease }
-.check input:disabled { opacity: .38; cursor: default }
+.check input { appearance: none; width: 16px; height: 16px; background: var(--surface); border: 1px solid var(--control-edge); border-radius: 4px; cursor: pointer; display: grid; place-items: center; transition: background-color 130ms ease, border-color 130ms ease }
+.check input:disabled { background: var(--paper); border-style: dashed; cursor: default }
 .check input:is(:checked,:indeterminate) { background: var(--teal); border-color: var(--teal) }
+.check input:checked:disabled { background: var(--muted); border-color: var(--muted); border-style: solid }
 .check input::before { content: ""; width: 8px; height: 5px; border: solid var(--on-accent); border-width: 0 0 1.7px 1.7px; transform: translateY(-1px) rotate(-45deg) scale(.7); opacity: 0; transition: transform 140ms var(--ease), opacity .1s }
 .check input:checked::before { opacity: 1; transform: translateY(-1px) rotate(-45deg) }
 .check input:indeterminate::before { opacity: 1; height: 2px; background: var(--on-accent); transform: none }
