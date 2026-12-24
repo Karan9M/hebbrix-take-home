@@ -2,6 +2,12 @@
 
 ## Production QA
 
+Codex added per-patient warnings in bulk review, higher-contrast controls, a live mobile editor total and notifications tied to completed saves. The new approval toast made four Playwright checks ambiguous because both the badge and the toast contained “approved”. The tests now match the exact badge text and check the notification separately.
+
+All 29 Chrome tests passed on the production preview and again on Vercel. All 18 deployed files matched the tested build byte for byte. The 320px and 1440px double-click tests each reported one batch notification, one retry notification, three saves and zero duplicate requests.
+
+## Earlier production fixes
+
 The earlier full browser run used the development server. The three live smoke tests missed both issues below. Codex reproduced both on the previous Vercel deployment before changing the app.
 
 - **Theme override.** With a dark OS preference, choosing light left the background at `rgb(16, 23, 22)`. The production CSS compiler had replaced every `light-dark()` with variables controlled by the OS media query. The Vite CSS target now preserves native `light-dark()` in supported browsers. The deployed stylesheet matched the local build byte for byte, with 47 native calls and no OS-only fallback. Chrome checks under both OS preferences showed that the selected background and heading colors changed immediately and persisted after reload.

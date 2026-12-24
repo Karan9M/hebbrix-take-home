@@ -22,7 +22,7 @@ At the app root, `useBillSaves` and `useRuleSaves` share a guard keyed by resour
 
 To exercise a rule failure, open `/?mock=review` and confirm R-04. Its first save fails by design. Retry once to confirm, then remove it and inspect B-1014 to see how the original evidence is preserved.
 
-Bulk approval merges successful records and leaves failures visible. Retry targets selected, retryable failures only. Try B-1004 and B-1006 on `/?mock=review` and watch the counter when retrying. No reads or writes retry automatically.
+The bulk dialog shows each patient's risk flags before confirmation. After the API responds, a single notification reports the approved and failed counts. Successful records update immediately and failures stay visible inline. Retry targets selected, retryable failures only. Try B-1004 and B-1006 on `/?mock=review` and watch the counter when retrying. No reads or writes retry automatically.
 
 App strings live in `src/en.ts`. Currency, confidence and calendar dates use Indian locale formatting. The mock supplies patient information and AI text in English.
 
@@ -33,9 +33,9 @@ App strings live in `src/en.ts`. Currency, confidence and calendar dates use Ind
 - Install Chromium with `npx playwright install chromium` before `npm run test:e2e`, or set `BROWSER_CHANNEL=chrome` to use installed Chrome.
 - `npm run build` type-checks and builds the static app into `dist/`.
 
-If Vite is already running, set `TEST_URL` to its local URL before running Playwright.
+To test the production build, run `npm run build` and `npm run preview`, then set `TEST_URL` to the printed URL before running Playwright. The same suite accepts the live URL.
 
-Verified with Node 24 and Chrome. Lint, type checking, the production build, three Vitest tests and 21 Playwright tests passed. The supplied mock’s SHA-256 matched the original after the build.
+Verified with Node 24 and Chrome. Lint, type checking, the production build and all three Vitest tests passed. All 29 Playwright tests passed against both the production preview and the public Vercel URL. The supplied mock’s SHA-256 matched the original after the build.
 
 | Scenario | Saves sent | Planned failures | Sent twice |
 | --- | ---: | ---: | ---: |
@@ -45,6 +45,6 @@ Verified with Node 24 and Chrome. Lint, type checking, the production build, thr
 
 ## Limitations and next steps
 
-Responsive checks used 360px, 820px and 1440px Chrome viewports. Physical phone keyboards and screen readers still need hands-on testing. Gujarati copy and locale-specific layout checks would follow translation. Patient data and AI explanations would need localized content from the service.
+Responsive checks used 320px, 360px, 820px and 1440px Chrome viewports. Physical phone keyboards and screen readers still need hands-on testing. Gujarati copy and locale-specific layout checks would follow translation. Patient data and AI explanations would need localized content from the service.
 
 The save guard coordinates one app instance. A production service would also need persistent records, authorization, audit history, idempotency keys and version checks for simultaneous reviews on different devices.
