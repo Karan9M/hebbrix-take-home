@@ -1,5 +1,16 @@
 # AI assistance
 
+## Production QA
+
+The earlier full browser run used the development server. The three live smoke tests missed both issues below. Codex reproduced both on the previous Vercel deployment before changing the app.
+
+- **Theme override.** With a dark OS preference, choosing light left the background at `rgb(16, 23, 22)`. The production CSS compiler had replaced every `light-dark()` with variables controlled by the OS media query. The Vite CSS target now preserves native `light-dark()` in supported browsers. The deployed stylesheet matched the local build byte for byte, with 47 native calls and no OS-only fallback. Chrome checks under both OS preferences showed that the selected background and heading colors changed immediately and persisted after reload.
+- **Bulk confirmation.** Double-clicking Confirm for B-1004 and B-1006 opened the underlying B-1011 drawer at 1440 × 900. Starting the save emptied the fresh selection and unmounted the modal. The dialog now retains the reviewed batch, disables its actions and keeps Radix's overlay mounted until Motion completes the exit. The regression test saw no open drawer, two saves, one planned failure and zero duplicates.
+
+Lint, type checking, all three Vitest tests and the production build passed. All 22 Playwright tests passed in Chrome against both the local production preview and [the redeployed site](https://hebbrix-take-home.vercel.app). The mock API checksum was unchanged.
+
+## Implementation history
+
 ChatGPT helped prepare the implementation brief. Codex set up the Git repository, frontend tooling, initial query and smoke tests. The supplied mock is the source of the clinic data and planned failures.
 
 The initial HTML omitted a favicon. Chrome logged a 404 even though manual retry loaded the clinic. Playwright caught it through the console assertion. Declaring an empty favicon data URL cleared the error on rerun.
