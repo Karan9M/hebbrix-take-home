@@ -33,4 +33,16 @@ App strings live in `src/en.ts`. Currency, confidence and calendar dates use Ind
 
 If Vite is already running, set `TEST_URL` to its local URL before running Playwright.
 
-Verified with Node 24 and Chrome. Lint, type checking, the production build, one component test and 19 browser tests passed. The mixed batch finished with three saves, one planned failure and zero duplicates. R-04 confirmation and retry produced two saves, one planned failure and zero duplicates. Responsive checks used 360px, 820px and 1440px browser viewports.
+Verified with Node 24 and Chrome. Lint, type checking, the production build, three Vitest tests and 21 Playwright tests passed. The supplied mock’s SHA-256 matched the original after the build.
+
+| Scenario | Saves sent | Planned failures | Sent twice |
+| --- | ---: | ---: | ---: |
+| Approve B-1004 and B-1006, retry B-1004 | 3 | 1 | 0 |
+| Approve all 17 pending bills, retry outstanding failures | 23 | 6 | 0 |
+| Confirm R-04 and retry | 2 | 1 | 0 |
+
+## Limitations and next steps
+
+Responsive checks used 360px, 820px and 1440px Chrome viewports. Physical phone keyboards and screen readers still need hands-on testing. Gujarati copy and locale-specific layout checks would follow translation. Patient data and AI explanations would need localized content from the service.
+
+The save guard coordinates one app instance. A production service would also need persistent records, authorization, audit history, idempotency keys and version checks for simultaneous reviews on different devices.
