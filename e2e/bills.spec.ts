@@ -15,13 +15,17 @@ async function counts(page: Page, sent: number, failed: number) {
   )
 }
 
-test('rapid approval locks all actions even after reopening', async ({ page }) => {
-  await open(page, 'B-1003', 'slow,review')
-  await button(page, 'Approve').evaluate((button) => {
+async function clickTwice(page: Page, name: string) {
+  await button(page, name).evaluate((button) => {
     if (!(button instanceof HTMLButtonElement)) throw new Error('Expected a button')
     button.click()
     button.click()
   })
+}
+
+test('rapid approval locks all actions even after reopening', async ({ page }) => {
+  await open(page, 'B-1003', 'slow,review')
+  await clickTwice(page, 'Approve')
   await expect(button(page, 'Edit')).toBeDisabled()
   await button(page, 'Close').click()
   await page.getByText('B-1003', { exact: true }).click()
@@ -35,7 +39,7 @@ test('retries repeated failures explicitly', async ({ page }) => {
   await button(page, 'Approve').click()
   for (let failed = 1; failed <= 3; failed++) {
     await counts(page, failed, failed)
-    await button(page, 'Retry').click()
+    await clickTwice(page, 'Retry')
   }
   await expect(page.getByRole('dialog').getByText('Approved')).toBeVisible()
   await counts(page, 4, 3)
