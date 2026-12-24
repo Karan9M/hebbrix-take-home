@@ -5,6 +5,7 @@ import type { Bill } from '../mock-api'
 import type { BillSaves } from './useBillSaves'
 import { money, risky } from './bills'
 import { en } from './en'
+import { focusIfLost } from './focus'
 
 type Props = {
   selected: Bill[]
@@ -33,7 +34,11 @@ export function BulkApproval({ selected, saves, clear }: Props) {
       <button onClick={clear}>{en.clear}</button>
       {busy > 0 && <span role="status">{en.saving}</span>}
       {retry.length > 0 && (
-        <button className="primary" onClick={() => void saves.save(retry, { kind: 'bulk' })}>
+        <button
+          ref={focusIfLost}
+          className="primary"
+          onClick={() => void saves.save(retry, { kind: 'bulk' })}
+        >
           {en.retryFailed({ count: retry.length })}
         </button>
       )}
@@ -48,9 +53,12 @@ export function BulkApproval({ selected, saves, clear }: Props) {
                 <Dialog.Description>{en.confirmTotal({ total })}</Dialog.Description>
                 {risk > 0 && <p className="warning">{en.riskCount({ count: risk })}</p>}
                 <ul className="batchItems" tabIndex={batch.length > 4 ? 0 : undefined}>
-                  {batch.map(bill => (
+                  {batch.map((bill) => (
                     <li key={bill.id}>
-                      <span>{bill.patient.name}<small>{bill.id}</small></span>
+                      <span>
+                        {bill.patient.name}
+                        <small>{bill.id}</small>
+                      </span>
                       <span>{money.format(bill.total)}</span>
                     </li>
                   ))}

@@ -20,7 +20,8 @@ import type { Bill } from '../mock-api'
 import { rulesQuery } from './queryClient'
 import { date, money, percent, subtotal } from './bills'
 import { en } from './en'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { focusIfLost } from './focus'
 import { Editor } from './Editor'
 import { Skeleton } from './Skeleton'
 import { draftOf, validate } from './draft'
@@ -81,6 +82,8 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
   const { patient } = bill
   const [closing, setClosing] = useState(false)
   const [discardTarget, setDiscardTarget] = useState<'close' | 'view' | null>(null)
+  const returnFocus = useRef<HTMLElement | null>(null)
+  const editButton = useRef<HTMLButtonElement>(null)
   // Keep the queue position even when approval removes a row from the pending filter.
   const [order] = useState(() => visible.map((item) => item.id))
   const position = order.indexOf(bill.id)
@@ -92,7 +95,8 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
   const busy = state?.pending
   const failure = state && !state.pending ? state : undefined
   const editable = bill.status === 'pending'
-  const invalid = mode === 'edit' ? !!validate(draft).error : !reason.trim()
+  const validation = validate(draft)
+  const invalid = mode === 'edit' ? !!validation.error : !reason.trim()
 
   function cancel(target: 'close' | 'view') {
     if (mode === 'view') {
@@ -101,8 +105,10 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
     }
     if (busy) return
     const dirty = reason.length > 0 || JSON.stringify(draft) !== JSON.stringify(draftOf(bill))
-    if (dirty) setDiscardTarget(target)
-    else discard(target)
+    if (dirty) {
+      returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      setDiscardTarget(target)
+    } else discard(target)
   }
 
   function discard(target: 'close' | 'view') {
@@ -123,7 +129,7 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
 
   async function submit() {
     if (invalid || busy || mode === 'view') return
-    const { discount, lines } = validate(draft)
+    const { discount, lines } = validation
     const success = await saves.save(
       [bill.id],
       mode === 'edit' ? { kind: 'edit', discount, lines } : { kind: 'reject', reason: reason.trim() },
@@ -212,6 +218,7 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
                   {mode === 'edit' ? (
                     <Editor
                       draft={draft}
+                      validation={validation}
                       update={(next) => {
                         saves.clear(bill.id)
                         setDraft(next)
@@ -248,11 +255,20 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
                     {failure.message}
                   </p>
                 )}
-                {saved && !state && <p role="status">{en.saved}</p>}
+                {mode === 'edit' && validation.error && (
+                  <p className="error" role="alert">
+                    {validation.error}
+                  </p>
+                )}
+                {saved && !state && (
+                  <p role="status" ref={focusIfLost} tabIndex={-1}>
+                    {en.saved}
+                  </p>
+                )}
                 <div className="actions">
                   {mode === 'view' ? (
                     <>
-                      <button disabled={busy} onClick={() => start('edit')}>
+                      <button ref={editButton} disabled={busy} onClick={() => start('edit')}>
                         <PikaIcon icon={PencilEditIcon} size={16} />
                         {en.edit}
                       </button>
@@ -261,6 +277,7 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
                       </button>
                       <button
                         className="primary"
+                        ref={failure?.retryable ? focusIfLost : undefined}
                         disabled={busy || failure?.retryable === false}
                         onClick={approve}
                       >
@@ -275,6 +292,7 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
                       </button>
                       <button
                         className={mode === 'edit' ? 'primary' : 'destructive'}
+                        ref={failure?.retryable ? focusIfLost : undefined}
                         disabled={busy || invalid || failure?.retryable === false}
                         onClick={() => void submit()}
                       >
@@ -288,7 +306,14 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
             <Dialog.Root open={discardTarget !== null} onOpenChange={() => setDiscardTarget(null)}>
               <Dialog.Portal>
                 <Dialog.Overlay className="veil discardVeil" />
-                <Dialog.Content className="confirm discardPrompt">
+                <Dialog.Content
+                  className="confirm discardPrompt"
+                  onCloseAutoFocus={(event) => {
+                    event.preventDefault()
+                    const target = returnFocus.current?.isConnected ? returnFocus.current : editButton.current
+                    target?.focus()
+                  }}
+                >
                   <Dialog.Title>{en.discard}</Dialog.Title>
                   <Dialog.Description>{en.discardDetail({ id: bill.id })}</Dialog.Description>
                   <div className="actions">

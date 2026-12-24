@@ -221,7 +221,7 @@ export function Queue({ bills, saves }: { bills: Bill[]; saves: BillSaves }) {
         <Details
           bill={active}
           approve={() => {
-            setSelection(ids => ids.filter(id => id !== active.id))
+            setSelection((ids) => ids.filter((id) => id !== active.id))
             void saves.save([active.id], { kind: 'approve' })
           }}
           visible={visible}

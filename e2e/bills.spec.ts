@@ -69,6 +69,7 @@ test('reject requires a reason and preserves it after failure', async ({ page })
   await reason.fill('Wrong injection')
   await button(page, 'Reject bill').click()
   await expect(button(page, 'Retry')).toBeVisible()
+  await expect(button(page, 'Retry')).toBeFocused()
   await expect(reason).toHaveValue('Wrong injection')
   await button(page, 'Retry').click()
   await expect(page.getByText('Wrong injection')).toBeVisible()
@@ -83,11 +84,13 @@ test('validates edits, retains the draft and saves without approval', async ({ p
   await counts(page, 0, 0)
   await page.getByLabel('Discount').fill('50')
   await page.getByLabel('Qty').last().fill('3')
+  await expect(page.getByText('Line total ₹750')).toBeVisible()
   await button(page, 'Save changes').click()
   await expect(button(page, 'Retry')).toBeVisible()
   await expect(page.getByLabel('Qty').last()).toHaveValue('3')
   await button(page, 'Retry').click()
   await expect(button(page, 'Approve')).toBeEnabled()
+  await expect(page.getByText('Changes saved. Approval is still required.')).toBeFocused()
   await expect(page.getByRole('dialog').getByText('₹700')).toBeVisible()
   await counts(page, 2, 1)
 })
@@ -171,12 +174,14 @@ test('edits can be discarded, and approved risk evidence survives until reload',
   await open(page, 'B-1012')
   await button(page, 'Edit').click()
   await button(page, 'Add line').click()
+  await expect(page.getByLabel('Description').last()).toBeFocused()
   await page.getByLabel('Description').last().fill('Extra')
   await button(page, 'Remove line Extra').click()
   await page.getByLabel('Qty').first().fill('0')
   await expect(button(page, 'Save changes')).toBeDisabled()
   await button(page, 'Cancel').click()
   await button(page, 'Keep editing').click()
+  await expect(button(page, 'Cancel')).toBeFocused()
   await expect(page.getByLabel('Qty').first()).toHaveValue('0')
   await button(page, 'Cancel').click()
   await button(page, 'Discard changes').click()
@@ -212,7 +217,11 @@ test('finishing the queue retries only outstanding failures and shows reviewed b
   await button(page, 'Confirm approval').click()
   await expect(button(page, 'Retry failed (4)')).toBeVisible()
   await counts(page, 17, 4)
-  for (const [remaining, sent, failed] of [[4, 21, 5], [1, 22, 6], [1, 23, 6]]) {
+  for (const [remaining, sent, failed] of [
+    [4, 21, 5],
+    [1, 22, 6],
+    [1, 23, 6],
+  ]) {
     await button(page, 'Retry failed (' + remaining + ')').click()
     await counts(page, sent, failed)
   }

@@ -4,6 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { motion } from 'motion/react'
 import type { LearnedRule } from '../mock-api'
 import { en } from './en'
+import { focusIfLost } from './focus'
 import type { RuleSaves } from './useRuleSaves'
 
 export function RuleActions({ rule, saves }: { rule: LearnedRule; saves: RuleSaves }) {
@@ -11,7 +12,7 @@ export function RuleActions({ rule, saves }: { rule: LearnedRule; saves: RuleSav
   const busy = state?.pending
   const failure = state && !state.pending ? state : undefined
   const retry = failure?.retryable && (
-    <button className="primary" onClick={() => void saves.save(rule.id, failure.action)}>
+    <button ref={focusIfLost} className="primary" onClick={() => void saves.save(rule.id, failure.action)}>
       <PikaIcon icon={RefreshIcon} size={16} />
       {en.retry}
     </button>

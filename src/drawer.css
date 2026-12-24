@@ -95,8 +95,8 @@ fieldset input, textarea {
 }
 .editLine { display: grid; grid-template-columns: 1fr 65px 88px 42px; gap: 8px; align-items: end; margin-bottom: 16px }
 .editLine button { height: 44px; padding: 0; box-shadow: none; color: var(--muted) }
+.editLine small { grid-column: 1 / -1; text-align: right }
 .discount { margin: 24px 0; grid-template-columns: 1fr 110px; align-items: center }
-fieldset .error { margin-top: 12px }
 .confirm {
   inset: 0;
   margin: auto;
