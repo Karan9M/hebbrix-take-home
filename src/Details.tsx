@@ -290,6 +290,12 @@ export function Details({ bill, approve, visible, navigate, close, saves, restor
                       <button disabled={busy} onClick={() => cancel('view')}>
                         {en.cancel}
                       </button>
+                      {mode === 'edit' && (
+                        <span className="editTotal">
+                          <small>{en.total}</small>
+                          <strong>{validation.error ? en.unavailable : money.format(validation.total)}</strong>
+                        </span>
+                      )}
                       <button
                         className={mode === 'edit' ? 'primary' : 'destructive'}
                         ref={failure?.retryable ? focusIfLost : undefined}

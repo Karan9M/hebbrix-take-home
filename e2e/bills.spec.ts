@@ -80,6 +80,36 @@ test('reject requires a reason and preserves it after failure', async ({ page })
   await counts(page, 2, 1)
 })
 
+for (const width of [320, 360]) {
+  test(`mobile editor keeps the validated total and actions in view at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 600 })
+    await page.goto('/')
+    await page.getByText('B-1005', { exact: true }).click()
+    await button(page, 'Edit').click()
+    const footer = page.getByRole('dialog').locator('footer')
+    const total = footer.locator('strong')
+    const save = button(page, 'Save changes')
+    await expect(total).toHaveText('₹4,200')
+    await page.getByLabel('Qty').first().fill('2')
+    await expect(total).toHaveText('₹5,000')
+    await expect(total).toBeInViewport({ ratio: 1 })
+    await page.getByLabel('Discount').fill('5001')
+    await expect(total).toHaveText('—')
+    await expect(save).toBeDisabled()
+    await expect(footer.getByRole('alert')).toBeInViewport()
+    await page.getByLabel('Discount').fill('100')
+    await expect(total).toHaveText('₹4,900')
+    await expect(save).toBeEnabled()
+    await page.getByLabel('Qty').first().fill('12345678901')
+    for (const control of [total, save, button(page, 'Cancel')]) {
+      await expect(control).toBeInViewport({ ratio: 1 })
+    }
+    expect(await footer.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+    const buttons = footer.getByRole('button')
+    expect(await buttons.evaluateAll((nodes) => nodes.every((node) => node.clientHeight >= 44))).toBe(true)
+  })
+}
+
 test('validates edits, retains the draft and saves without approval', async ({ page }) => {
   await open(page, 'B-1013')
   await button(page, 'Edit').click()

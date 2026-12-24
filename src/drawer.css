@@ -74,6 +74,7 @@
 .drawer footer p { margin-bottom: 12px; font-size: 13px }
 .actions { display: flex; gap: 10px; justify-content: end }
 .actions button:last-child { margin-left: auto }
+.editTotal { display: none }
 .drawer .actions button { min-height: 40px; padding-inline: 16px; font-size: 14px }
 .drawer .actions .primary { min-width: 128px }
 .drawer .actions .danger { background: transparent; box-shadow: none }
@@ -132,6 +133,9 @@ fieldset input, textarea {
   .drawer footer { padding: 12px 14px max(12px, env(safe-area-inset-bottom)) }
   .drawer .actions button { min-height: 44px; padding-inline: 11px }
   .drawer .actions .primary { min-width: 108px }
+  .editTotal { display: block; margin-left: auto; align-self: center; text-align: right; min-width: 0; overflow-wrap: anywhere }
+  .editTotal strong { font-size: 15px; font-weight: 600 }
+  .actions .editTotal + button { margin-left: 0; flex-shrink: 0 }
   .charges table { font-size: 12px }
   fieldset input, textarea { font-size: 16px }
   .editLine { grid-template-columns: 1fr 1fr 44px }
