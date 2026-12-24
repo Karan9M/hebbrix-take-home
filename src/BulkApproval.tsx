@@ -6,6 +6,7 @@ import type { BillSaves } from './useBillSaves'
 import { money, risky } from './bills'
 import { en } from './en'
 import { focusIfLost } from './focus'
+import { Flags } from './Details'
 
 type Props = {
   selected: Bill[]
@@ -77,14 +78,19 @@ export function BulkApproval({ selected, saves, clear }: Props) {
                 <Dialog.Title>{en.approveCount({ count: batch.length })}</Dialog.Title>
                 <Dialog.Description>{en.confirmTotal({ total })}</Dialog.Description>
                 {risk > 0 && <p className="warning">{en.riskCount({ count: risk })}</p>}
-                <ul className="batchItems" tabIndex={batch.length > 4 ? 0 : undefined}>
+                <ul className="batchItems" tabIndex={batch.length > 4 || risk > 0 ? 0 : undefined}>
                   {batch.map((bill) => (
                     <li key={bill.id}>
-                      <span>
+                      <span className="batchPatient">
                         {bill.patient.name}
                         <small>{bill.id}</small>
                       </span>
                       <span>{money.format(bill.total)}</span>
+                      {risky(bill) && (
+                        <span className="batchFlags">
+                          <Flags bill={bill} />
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>

@@ -99,6 +99,31 @@ test('validates edits, retains the draft and saves without approval', async ({ p
   await counts(page, 2, 1)
 })
 
+test('bulk review shows the exact warnings for each patient and none for safe bills', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 })
+  await page.goto('/?mock=review')
+  const bills = [
+    ['B-1005', 'Jayesh Rana', ['High amount', 'Unconfirmed rule']],
+    ['B-1012', 'Dinesh Rathod', ['Possible duplicate', 'Low confidence']],
+    ['B-1010', 'Farida Kadri', ['Missing information']],
+    ['B-1006', 'Pooja Dave', []],
+  ] as const
+  for (const [id] of bills) await page.getByLabel('Select ' + id).check()
+  await button(page, 'Approve 4 bills').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('₹6,150')
+  await expect(dialog).toContainText('3 bills need review')
+  for (const [id, patient, flags] of bills) {
+    const row = dialog.getByRole('listitem').filter({ hasText: id })
+    await expect(row).toContainText(patient)
+    await expect(row.locator('.flag')).toHaveText([...flags])
+  }
+  const list = dialog.getByRole('list')
+  expect(await list.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+  await button(page, 'Cancel').click()
+  await counts(page, 0, 0)
+})
+
 test('double-clicking bulk confirm never opens the bill underneath', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/?mock=review')

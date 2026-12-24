@@ -111,7 +111,9 @@ fieldset input, textarea {
 .confirm .actions { margin-top: 24px }
 .confirm .warning { color: var(--warn) }
 .batchItems { margin-top: 16px; max-height: min(240px, 36dvh); overflow: auto; overscroll-behavior: contain }
-.batchItems li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 4px; border-top: 1px solid var(--line); font-size: 13px }
+.batchItems li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 8px 4px; border-top: 1px solid var(--line); font-size: 13px }
+.batchPatient, .batchFlags { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px }
+.batchFlags { grid-column: 1 / -1; column-gap: 12px }
 .batchItems small { font-family: var(--mono) }
 .discardVeil { z-index: 5 }
 .discardPrompt { z-index: 6 }
