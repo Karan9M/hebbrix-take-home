@@ -99,6 +99,19 @@ test('validates edits, retains the draft and saves without approval', async ({ p
   await counts(page, 2, 1)
 })
 
+test('double-clicking bulk confirm never opens the bill underneath', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/?mock=review')
+  await page.getByLabel('Select B-1004').check()
+  await page.getByLabel('Select B-1006').check()
+  await button(page, 'Approve 2 bills').click()
+  await button(page, 'Confirm approval').dblclick({ delay: 65 })
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(button(page, 'Retry failed (1)')).toBeVisible()
+  await counts(page, 2, 1)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
 test('bulk cancellation, partial success and retry only the failed bill', async ({ page }) => {
   await page.goto('/?mock=review')
   await page.getByLabel('Select B-1004').check()
@@ -112,7 +125,7 @@ test('bulk cancellation, partial success and retry only the failed bill', async 
   await button(page, 'Approve 2 bills').click()
   await button(page, 'Confirm approval').click()
   await expect(page.getByLabel('Select B-1006')).toBeDisabled()
-  await page.getByText('B-1004').click()
+  await page.locator('.record').getByText('B-1004').click()
   await expect(button(page, 'Edit')).toBeDisabled()
   await button(page, 'Close').click()
   await expect(page.getByText('B-1006')).toHaveCount(0)

@@ -15,6 +15,9 @@ type Props = {
 
 export function BulkApproval({ selected, saves, clear }: Props) {
   const [confirm, setConfirm] = useState(false)
+  // Saving empties the fresh selection immediately. Keep the reviewed items
+  // and Radix's modal shield mounted until the exit animation completes.
+  const [exiting, setExiting] = useState<Bill[] | null>(null)
   const fresh: string[] = []
   const retry: string[] = []
   let busy = 0
@@ -24,7 +27,7 @@ export function BulkApproval({ selected, saves, clear }: Props) {
     else if (state.pending) busy++
     else if (state.retryable && state.kind === 'bulk') retry.push(bill.id)
   }
-  const batch = selected.filter((bill) => fresh.includes(bill.id))
+  const batch = exiting ?? selected.filter((bill) => fresh.includes(bill.id))
   const total = money.format(batch.reduce((sum, bill) => sum + bill.total, 0))
   const risk = batch.filter(risky).length
 
@@ -42,13 +45,35 @@ export function BulkApproval({ selected, saves, clear }: Props) {
           {en.retryFailed({ count: retry.length })}
         </button>
       )}
-      {!!fresh.length && (
-        <Dialog.Root open={confirm} onOpenChange={setConfirm}>
-          <Dialog.Trigger className="primary">{en.approveCount({ count: fresh.length })}</Dialog.Trigger>
+      {(fresh.length > 0 || exiting) && (
+        <Dialog.Root open={confirm} onOpenChange={exiting ? undefined : setConfirm}>
+          {!exiting && (
+            <Dialog.Trigger className="primary">{en.approveCount({ count: fresh.length })}</Dialog.Trigger>
+          )}
           <Dialog.Portal>
-            <Dialog.Overlay className="veil" />
+            <Dialog.Overlay asChild>
+              <motion.div
+                className="veil"
+                style={{ animation: 'none' }}
+                variants={{ hidden: { opacity: 0 }, visible: { opacity: 1 } }}
+                initial="hidden"
+                animate={exiting ? 'hidden' : 'visible'}
+                transition={{ duration: 0.18 }}
+                onAnimationComplete={(variant) => {
+                  if (variant === 'hidden') {
+                    setConfirm(false)
+                    setExiting(null)
+                  }
+                }}
+              />
+            </Dialog.Overlay>
             <Dialog.Content asChild>
-              <motion.div className="confirm" initial={{ scale: 0.98 }} animate={{ scale: 1 }}>
+              <motion.div
+                className="confirm"
+                initial={{ scale: 0.98 }}
+                animate={{ scale: exiting ? 0.98 : 1, opacity: exiting ? 0 : 1 }}
+                transition={{ duration: 0.16 }}
+              >
                 <Dialog.Title>{en.approveCount({ count: batch.length })}</Dialog.Title>
                 <Dialog.Description>{en.confirmTotal({ total })}</Dialog.Description>
                 {risk > 0 && <p className="warning">{en.riskCount({ count: risk })}</p>}
@@ -64,11 +89,12 @@ export function BulkApproval({ selected, saves, clear }: Props) {
                   ))}
                 </ul>
                 <div className="actions">
-                  <Dialog.Close>{en.cancel}</Dialog.Close>
+                  <Dialog.Close disabled={!!exiting}>{en.cancel}</Dialog.Close>
                   <button
                     className="primary"
+                    disabled={!!exiting}
                     onClick={() => {
-                      setConfirm(false)
+                      setExiting(batch)
                       void saves.save(fresh, { kind: 'bulk' })
                     }}
                   >
