@@ -1,5 +1,7 @@
 # Hebbrix clinic billing review
 
+[Open the live demo](https://hebbrix-take-home.vercel.app) · [Try the save counter](https://hebbrix-take-home.vercel.app/?mock=review)
+
 **Today’s bills** lets the clinic manager inspect flagged bills first, search by patient or ID, edit charges, reject with a reason or approve individually and in batches.
 
 Use the drawer arrows to step through the filtered queue. The drawer remembers the order from when it opened, so approving an item in Pending keeps the next patient in sequence. Escape returns focus to the current row or the search box if the row has left the queue.
